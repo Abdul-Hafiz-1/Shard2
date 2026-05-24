@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>SHARD AI - Settings</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&amp;family=Outfit:wght@300;400;500;600&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<style>
+        body {
+            background-color: #121317;
+            color: #e3e2e8;
+            -webkit-font-smoothing: antialiased;
+        }
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .glass-panel {
+            background: rgba(18, 20, 26, 0.6);
+            backdrop-filter: blur(24px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 4px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: rgba(164, 201, 255, 0.1);
+            border-radius: 10px;
+        }
+        .toggle-checkbox:checked {
+            right: 0;
+            background-color: #a4c9ff;
+        }
+        .toggle-checkbox:checked + .toggle-label {
+            background-color: rgba(96, 165, 250, 0.2);
+        }
+    </style>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "background": "#121317",
+                        "on-secondary": "#00354a",
+                        "tertiary-fixed": "#e0e3e5",
+                        "user-surface": "rgba(255, 255, 255, 0.1)",
+                        "on-tertiary": "#2d3133",
+                        "surface-tint": "#a4c9ff",
+                        "on-primary-fixed-variant": "#004883",
+                        "inverse-primary": "#0060ac",
+                        "secondary-container": "#00a6e0",
+                        "on-tertiary-fixed-variant": "#444749",
+                        "error-container": "#93000a",
+                        "surface-dim": "#121317",
+                        "obsidian-glass": "rgba(18, 20, 26, 0.6)",
+                        "surface-container-high": "#292a2e",
+                        "secondary": "#7bd0ff",
+                        "tertiary-container": "#a0a3a5",
+                        "error": "#ffb4ab",
+                        "surface": "#121317",
+                        "surface-container-highest": "#343439",
+                        "on-primary-fixed": "#001c39",
+                        "surface-container-low": "#1a1b20",
+                        "on-primary-container": "#003a6b",
+                        "inverse-on-surface": "#2f3035",
+                        "inverse-surface": "#e3e2e8",
+                        "secondary-fixed": "#c4e7ff",
+                        "on-surface-variant": "#c1c7d3",
+                        "primary-fixed": "#d4e3ff",
+                        "on-tertiary-container": "#36393b",
+                        "primary-fixed-dim": "#a4c9ff",
+                        "on-secondary-fixed": "#001e2c",
+                        "on-secondary-fixed-variant": "#004c69",
+                        "on-surface": "#e3e2e8",
+                        "on-primary": "#00315d",
+                        "on-error": "#690005",
+                        "muted-slate": "#94A3B8",
+                        "on-error-container": "#ffdad6",
+                        "frost-border": "rgba(255, 255, 255, 0.08)",
+                        "on-tertiary-fixed": "#191c1e",
+                        "on-secondary-container": "#00374d",
+                        "outline-variant": "#414751",
+                        "primary-container": "#60a5fa",
+                        "primary": "#a4c9ff",
+                        "outline": "#8b919d",
+                        "surface-container-lowest": "#0d0e12",
+                        "surface-bright": "#38393e",
+                        "tertiary": "#c4c7c9",
+                        "secondary-fixed-dim": "#7bd0ff",
+                        "tertiary-fixed-dim": "#c4c7c9",
+                        "surface-variant": "#343439",
+                        "on-background": "#e3e2e8",
+                        "surface-container": "#1f1f24",
+                        "input-overlay": "rgba(18, 20, 26, 0.8)"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    "spacing": {
+                        "stack-sm": "0.5rem",
+                        "input-height": "56px",
+                        "gutter": "1rem",
+                        "margin-page": "1rem",
+                        "header-height": "64px",
+                        "stack-md": "1.5rem",
+                        "item-height": "64px"
+                    },
+                    "fontFamily": {
+                        "headline-lg-mobile": ["Space Grotesk"],
+                        "button": ["Space Grotesk"],
+                        "body-sm": ["Outfit"],
+                        "body-lg": ["Outfit"],
+                        "display-lg": ["Space Grotesk"],
+                        "headline-lg": ["Space Grotesk"],
+                        "label-caps": ["Outfit"],
+                        "headline-md": ["Space Grotesk"]
+                    },
+                    "fontSize": {
+                        "headline-lg-mobile": ["24px", { "lineHeight": "1.2", "fontWeight": "700" }],
+                        "button": ["15px", { "lineHeight": "1.0", "fontWeight": "500" }],
+                        "body-sm": ["13px", { "lineHeight": "1.4", "letterSpacing": "0.05em", "fontWeight": "400" }],
+                        "body-lg": ["16px", { "lineHeight": "1.5", "fontWeight": "300" }],
+                        "display-lg": ["48px", { "lineHeight": "1.1", "letterSpacing": "-0.04em", "fontWeight": "700" }],
+                        "headline-lg": ["32px", { "lineHeight": "1.2", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+                        "label-caps": ["12px", { "lineHeight": "1.0", "letterSpacing": "0.1em", "fontWeight": "600" }],
+                        "headline-md": ["16px", { "lineHeight": "1.4", "fontWeight": "600" }]
+                    }
+                },
+            },
+        }
+    </script>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-background selection:bg-primary/30 selection:text-primary min-h-screen">
+<!-- Top Navigation Anchor (Shared Component) -->
+<header class="fixed top-0 left-0 w-full z-50 flex items-center justify-between px-margin-page h-header-height bg-obsidian-glass backdrop-blur-[32px] border-b border-frost-border shadow-lg">
+<div class="flex items-center gap-4">
+<button class="material-symbols-outlined text-primary hover:bg-user-surface transition-colors p-2 rounded-xl active:scale-95 duration-200">menu</button>
+<span class="font-headline-md text-headline-md tracking-widest text-primary">SHARD AI</span>
+</div>
+<div class="flex items-center gap-2">
+<div class="w-10 h-10 rounded-full border border-frost-border overflow-hidden bg-user-surface">
+<img alt="User Profile" class="w-full h-full object-cover" data-alt="A cinematic, high-quality portrait of a professional individual with soft rim lighting against a dark, futuristic architectural background. The lighting emphasizes clean lines and a high-tech atmosphere, using deep obsidian tones and subtle icy blue highlights. The aesthetic is sophisticated and elite, matching a premium AI interface." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBW4ceeymaA8CuPedL0IG9jdZFqLmkzZdvamUJqhAZlikPJlwv4TKLp3T9FLSjzGiKFGlKiKgY4aLYIahh2zDXxenDzQSTHF3MCpc0oKI9lFuHRkVih_YmwHMDq-xapzjheFIWoev9vKr3nP4UByDX9BQ3Lg2gNdMEX5-ImvyaFAI_iD17jhlL0RiO29Np81sgb6EviTkuI8ESZq1Rn4y3alpiFMhn8EwmewZhGoa8bHURY2vx5iKN-LGWwylHwcA5bLgeplmVjrkM"/>
+</div>
+</div>
+</header>
+<!-- Main Content Canvas -->
+<main class="pt-24 pb-32 px-4 max-w-[768px] mx-auto custom-scrollbar">
+<div class="mb-10">
+<h1 class="font-headline-lg text-headline-lg-mobile md:text-headline-lg text-primary mb-2">Settings</h1>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Configure your artificial intelligence environment and global preferences.</p>
+</div>
+<!-- Section: Account -->
+<section class="mb-8">
+<h2 class="font-label-caps text-label-caps text-primary/60 mb-4 px-2">ACCOUNT</h2>
+<div class="glass-panel rounded-2xl overflow-hidden divide-y divide-frost-border">
+<div class="flex items-center justify-between p-4 hover:bg-user-surface transition-colors cursor-pointer group">
+<div class="flex items-center gap-4">
+<div class="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center">
+<span class="material-symbols-outlined text-primary">person</span>
+</div>
+<div>
+<p class="font-headline-md text-headline-md text-on-surface">Profile Details</p>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Elite Member • Pro Plan</p>
+</div>
+</div>
+<span class="material-symbols-outlined text-on-surface-variant group-hover:translate-x-1 transition-transform">chevron_right</span>
+</div>
+<div class="flex items-center justify-between p-4 hover:bg-user-surface transition-colors cursor-pointer group">
+<div class="flex items-center gap-4">
+<div class="w-10 h-10 rounded-xl bg-secondary/10 flex items-center justify-center">
+<span class="material-symbols-outlined text-secondary">payments</span>
+</div>
+<div>
+<p class="font-headline-md text-headline-md text-on-surface">Subscription</p>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Manage billing and tier</p>
+</div>
+</div>
+<span class="material-symbols-outlined text-on-surface-variant group-hover:translate-x-1 transition-transform">chevron_right</span>
+</div>
+</div>
+</section>
+<!-- Section: API Configuration -->
+<section class="mb-8">
+<h2 class="font-label-caps text-label-caps text-primary/60 mb-4 px-2">API CONFIGURATION</h2>
+<div class="glass-panel rounded-2xl p-6 space-y-6">
+<!-- OpenAI -->
+<div class="space-y-2">
+<div class="flex items-center justify-between mb-1">
+<label class="font-headline-md text-headline-md text-on-surface">OpenAI Key</label>
+<span class="font-label-caps text-[10px] bg-primary/10 text-primary px-2 py-1 rounded-full border border-primary/20">GPT-4o READY</span>
+</div>
+<div class="relative group">
+<input class="w-full h-input-height bg-input-overlay border border-frost-border rounded-xl px-4 text-on-surface focus:border-primary/50 focus:ring-0 transition-all font-body-lg text-body-lg" placeholder="sk-••••••••••••••••••••••••" type="password"/>
+<button class="absolute right-4 top-1/2 -translate-y-1/2 text-on-surface-variant hover:text-primary transition-colors">
+<span class="material-symbols-outlined text-[20px]">visibility</span>
+</button>
+</div>
+</div>
+<!-- Anthropic -->
+<div class="space-y-2">
+<div class="flex items-center justify-between mb-1">
+<label class="font-headline-md text-headline-md text-on-surface">Anthropic Key</label>
+<span class="font-label-caps text-[10px] bg-secondary/10 text-secondary px-2 py-1 rounded-full border border-secondary/20">CLAUDE 3.5 SONNET</span>
+</div>
+<div class="relative group">
+<input class="w-full h-input-height bg-input-overlay border border-frost-border rounded-xl px-4 text-on-surface focus:border-secondary/50 focus:ring-0 transition-all font-body-lg text-body-lg" placeholder="sk-ant-••••••••••••••••••••" type="password"/>
+<button class="absolute right-4 top-1/2 -translate-y-1/2 text-on-surface-variant hover:text-secondary transition-colors">
+<span class="material-symbols-outlined text-[20px]">visibility</span>
+</button>
+</div>
+</div>
+</div>
+</section>
+<!-- Section: Preferences -->
+<section class="mb-12">
+<h2 class="font-label-caps text-label-caps text-primary/60 mb-4 px-2">PREFERENCES</h2>
+<div class="glass-panel rounded-2xl overflow-hidden divide-y divide-frost-border">
+<!-- Haptic Toggle -->
+<div class="flex items-center justify-between p-5">
+<div class="flex items-center gap-4">
+<div class="w-10 h-10 rounded-xl bg-surface-variant flex items-center justify-center">
+<span class="material-symbols-outlined text-on-surface-variant">vibration</span>
+</div>
+<div>
+<p class="font-headline-md text-headline-md text-on-surface">Haptic Feedback</p>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Tactile response on interactions</p>
+</div>
+</div>
+<div class="relative inline-block w-12 h-6 transition duration-200 ease-in-out align-middle select-none">
+<input checked="" class="toggle-checkbox absolute block w-6 h-6 rounded-full bg-outline-variant border-4 border-transparent appearance-none cursor-pointer transition-all duration-300 outline-none right-6" id="toggle-haptic" name="toggle" type="checkbox"/>
+<label class="toggle-label block overflow-hidden h-6 rounded-full bg-surface-container-highest cursor-pointer transition-colors duration-300" for="toggle-haptic"></label>
+</div>
+</div>
+<!-- Save History Toggle -->
+<div class="flex items-center justify-between p-5">
+<div class="flex items-center gap-4">
+<div class="w-10 h-10 rounded-xl bg-surface-variant flex items-center justify-center">
+<span class="material-symbols-outlined text-on-surface-variant">history</span>
+</div>
+<div>
+<p class="font-headline-md text-headline-md text-on-surface">Save History</p>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Sync conversations across devices</p>
+</div>
+</div>
+<div class="relative inline-block w-12 h-6 transition duration-200 ease-in-out align-middle select-none">
+<input checked="" class="toggle-checkbox absolute block w-6 h-6 rounded-full bg-outline-variant border-4 border-transparent appearance-none cursor-pointer transition-all duration-300 outline-none right-6" id="toggle-history" name="toggle" type="checkbox"/>
+<label class="toggle-label block overflow-hidden h-6 rounded-full bg-surface-container-highest cursor-pointer transition-colors duration-300" for="toggle-history"></label>
+</div>
+</div>
+<!-- Performance Mode -->
+<div class="flex items-center justify-between p-5 hover:bg-user-surface transition-colors cursor-pointer group">
+<div class="flex items-center gap-4">
+<div class="w-10 h-10 rounded-xl bg-surface-variant flex items-center justify-center">
+<span class="material-symbols-outlined text-on-surface-variant">bolt</span>
+</div>
+<div>
+<p class="font-headline-md text-headline-md text-on-surface">Inference Speed</p>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Optimized for speed</p>
+</div>
+</div>
+<span class="font-label-caps text-secondary">MAX</span>
+</div>
+</div>
+</section>
+<!-- Danger Zone -->
+<section class="mb-20">
+<button class="w-full glass-panel border-error/20 hover:bg-error/5 py-4 rounded-xl flex items-center justify-center gap-3 transition-all active:scale-[0.98]">
+<span class="material-symbols-outlined text-error">logout</span>
+<span class="font-button text-button text-error">Sign Out of Shard</span>
+</button>
+<p class="text-center mt-6 font-body-sm text-body-sm text-on-surface-variant opacity-50">SHARD AI Version 2.4.0 (Stable Build)</p>
+</section>
+</main>
+<!-- Bottom Navigation Shell (Shared Component) -->
+<nav class="fixed bottom-0 left-0 w-full z-50 flex justify-around items-center px-4 py-2 bg-obsidian-glass backdrop-blur-[32px] border-t border-frost-border shadow-2xl">
+<a class="flex items-center justify-center text-muted-slate p-2 hover:text-primary transition-all active:scale-90 duration-150" href="#">
+<span class="material-symbols-outlined">chat_bubble</span>
+</a>
+<a class="flex items-center justify-center text-muted-slate p-2 hover:text-primary transition-all active:scale-90 duration-150" href="#">
+<span class="material-symbols-outlined">history</span>
+</a>
+<!-- Active Tab: Settings -->
+<a class="flex items-center justify-center bg-primary-container/20 text-primary rounded-xl p-2 active:scale-90 duration-150" href="#">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">settings</span>
+</a>
+</nav>
+<script>
+        // Micro-interactions for toggles
+        document.querySelectorAll('.toggle-checkbox').forEach(toggle => {
+            toggle.addEventListener('change', function() {
+                if(this.checked) {
+                    this.classList.replace('right-6', 'right-0');
+                    this.classList.add('bg-primary');
+                } else {
+                    this.classList.replace('right-0', 'right-6');
+                    this.classList.remove('bg-primary');
+                }
+            });
+            // Initial state set
+            if(toggle.checked) {
+                toggle.classList.replace('right-6', 'right-0');
+            }
+        });
+
+        // Hover shimmer effect simulation for cards
+        document.querySelectorAll('.glass-panel').forEach(card => {
+            card.addEventListener('mousemove', e => {
+                const rect = card.getBoundingClientRect();
+                const x = e.clientX - rect.left;
+                const y = e.clientY - rect.top;
+                card.style.setProperty('--mouse-x', `${x}px`);
+                card.style.setProperty('--mouse-y', `${y}px`);
+            });
+        });
+    </script>
+</body></html>

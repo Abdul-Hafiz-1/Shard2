@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Shard AI - Welcome</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&amp;family=Outfit:wght@300;400;500;600&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<!-- Tailwind Configuration -->
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            "colors": {
+                    "background": "#121317",
+                    "on-secondary": "#00354a",
+                    "tertiary-fixed": "#e0e3e5",
+                    "user-surface": "rgba(255, 255, 255, 0.1)",
+                    "on-tertiary": "#2d3133",
+                    "surface-tint": "#a4c9ff",
+                    "on-primary-fixed-variant": "#004883",
+                    "inverse-primary": "#0060ac",
+                    "secondary-container": "#00a6e0",
+                    "on-tertiary-fixed-variant": "#444749",
+                    "error-container": "#93000a",
+                    "surface-dim": "#121317",
+                    "obsidian-glass": "rgba(18, 20, 26, 0.6)",
+                    "surface-container-high": "#292a2e",
+                    "secondary": "#7bd0ff",
+                    "tertiary-container": "#a0a3a5",
+                    "error": "#ffb4ab",
+                    "surface": "#121317",
+                    "surface-container-highest": "#343439",
+                    "on-primary-fixed": "#001c39",
+                    "surface-container-low": "#1a1b20",
+                    "on-primary-container": "#003a6b",
+                    "inverse-on-surface": "#2f3035",
+                    "inverse-surface": "#e3e2e8",
+                    "secondary-fixed": "#c4e7ff",
+                    "on-surface-variant": "#c1c7d3",
+                    "primary-fixed": "#d4e3ff",
+                    "on-tertiary-container": "#36393b",
+                    "primary-fixed-dim": "#a4c9ff",
+                    "on-secondary-fixed": "#001e2c",
+                    "on-secondary-fixed-variant": "#004c69",
+                    "on-surface": "#e3e2e8",
+                    "on-primary": "#00315d",
+                    "on-error": "#690005",
+                    "muted-slate": "#94A3B8",
+                    "on-error-container": "#ffdad6",
+                    "frost-border": "rgba(255, 255, 255, 0.08)",
+                    "on-tertiary-fixed": "#191c1e",
+                    "on-secondary-container": "#00374d",
+                    "outline-variant": "#414751",
+                    "primary-container": "#60a5fa",
+                    "primary": "#a4c9ff",
+                    "outline": "#8b919d",
+                    "surface-container-lowest": "#0d0e12",
+                    "surface-bright": "#38393e",
+                    "tertiary": "#c4c7c9",
+                    "secondary-fixed-dim": "#7bd0ff",
+                    "tertiary-fixed-dim": "#c4c7c9",
+                    "surface-variant": "#343439",
+                    "on-background": "#e3e2e8",
+                    "surface-container": "#1f1f24",
+                    "input-overlay": "rgba(18, 20, 26, 0.8)"
+            },
+            "borderRadius": {
+                    "DEFAULT": "0.25rem",
+                    "lg": "0.5rem",
+                    "xl": "0.75rem",
+                    "full": "9999px"
+            },
+            "spacing": {
+                    "stack-sm": "0.5rem",
+                    "input-height": "56px",
+                    "gutter": "1rem",
+                    "margin-page": "1rem",
+                    "header-height": "64px",
+                    "stack-md": "1.5rem",
+                    "item-height": "64px"
+            },
+            "fontFamily": {
+                    "headline-lg-mobile": ["Space Grotesk"],
+                    "button": ["Space Grotesk"],
+                    "body-sm": ["Outfit"],
+                    "body-lg": ["Outfit"],
+                    "display-lg": ["Space Grotesk"],
+                    "headline-lg": ["Space Grotesk"],
+                    "label-caps": ["Outfit"],
+                    "headline-md": ["Space Grotesk"]
+            },
+            "fontSize": {
+                    "headline-lg-mobile": ["24px", {"lineHeight": "1.2", "fontWeight": "700"}],
+                    "button": ["15px", {"lineHeight": "1.0", "fontWeight": "500"}],
+                    "body-sm": ["13px", {"lineHeight": "1.4", "letterSpacing": "0.05em", "fontWeight": "400"}],
+                    "body-lg": ["16px", {"lineHeight": "1.5", "fontWeight": "300"}],
+                    "display-lg": ["48px", {"lineHeight": "1.1", "letterSpacing": "-0.04em", "fontWeight": "700"}],
+                    "headline-lg": ["32px", {"lineHeight": "1.2", "letterSpacing": "-0.02em", "fontWeight": "700"}],
+                    "label-caps": ["12px", {"lineHeight": "1.0", "letterSpacing": "0.1em", "fontWeight": "600"}],
+                    "headline-md": ["16px", {"lineHeight": "1.4", "fontWeight": "600"}]
+            }
+          },
+        },
+      }
+    </script>
+<style>
+        body {
+            background-color: #0B0C10;
+            overflow: hidden;
+            margin: 0;
+            padding: 0;
+        }
+
+        .icy-glow {
+            background: radial-gradient(circle at center, rgba(96, 165, 250, 0.08) 0%, transparent 70%);
+            animation: pulse 8s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); opacity: 0.5; }
+            50% { transform: scale(1.2); opacity: 0.8; }
+        }
+
+        .slow-rotate {
+            animation: rotate 60s linear infinite;
+        }
+
+        @keyframes rotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .glass-shimmer {
+            position: relative;
+            overflow: hidden;
+        }
+
+        .glass-shimmer::after {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: linear-gradient(45deg, transparent, rgba(255,255,255,0.05), transparent);
+            transform: rotate(45deg);
+            animation: shimmer 4s infinite;
+        }
+
+        @keyframes shimmer {
+            0% { transform: translateX(-100%) rotate(45deg); }
+            100% { transform: translateX(100%) rotate(45deg); }
+        }
+
+        .logo-glow {
+            text-shadow: 0 0 20px rgba(164, 201, 255, 0.4);
+        }
+
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="dark text-on-surface antialiased flex flex-col items-center justify-center min-h-screen">
+<!-- Atmospheric Background Layers -->
+<div class="fixed inset-0 z-0">
+<!-- Deep Charcoal Base -->
+<div class="absolute inset-0 bg-[#0B0C10]"></div>
+<!-- Slow moving icy blue radial gradient -->
+<div class="absolute inset-0 icy-glow"></div>
+<!-- Geometric Accents (Glassmorphism 2.0) -->
+<div class="absolute top-[-10%] left-[-10%] w-[40%] h-[40%] bg-primary/5 rounded-full blur-[120px] slow-rotate"></div>
+<div class="absolute bottom-[-10%] right-[-10%] w-[50%] h-[50%] bg-secondary/5 rounded-full blur-[120px] slow-rotate" style="animation-direction: reverse;"></div>
+</div>
+<!-- Main Content Container -->
+<main class="relative z-10 flex flex-col items-center justify-between h-screen w-full px-margin-page py-16">
+<!-- Top Section (Silent) -->
+<div class="flex-1"></div>
+<!-- Center Brand Section -->
+<div class="flex flex-col items-center space-y-stack-sm text-center">
+<div class="relative group">
+<!-- Decorative Ring -->
+<div class="absolute inset-[-20px] border border-frost-border rounded-full opacity-20 group-hover:opacity-40 transition-opacity duration-1000"></div>
+<h1 class="font-display-lg text-display-lg text-on-background tracking-tight logo-glow">
+                    SHARD
+                </h1>
+</div>
+<p class="font-body-lg text-body-lg text-on-surface-variant max-w-[280px] mt-4 opacity-80">
+                Experience the next evolution of artificial intelligence.
+            </p>
+</div>
+<!-- Bottom Action Section -->
+<div class="flex-1 flex flex-col justify-end w-full max-w-md space-y-stack-md">
+<!-- Bento-style Feature Teasers (Subtle) -->
+<div class="grid grid-cols-2 gap-3 mb-4 opacity-0 animate-[fadeIn_1s_ease-out_forwards_0.5s]">
+<div class="bg-obsidian-glass backdrop-blur-md border border-frost-border p-4 rounded-xl flex items-center space-x-3">
+<span class="material-symbols-outlined text-primary text-[20px]">auto_awesome</span>
+<span class="font-label-caps text-label-caps text-on-surface-variant uppercase">Quantum Logic</span>
+</div>
+<div class="bg-obsidian-glass backdrop-blur-md border border-frost-border p-4 rounded-xl flex items-center space-x-3">
+<span class="material-symbols-outlined text-secondary text-[20px]">security</span>
+<span class="font-label-caps text-label-caps text-on-surface-variant uppercase">Neural Vault</span>
+</div>
+</div>
+<!-- Primary Login Action -->
+<button class="group relative w-full h-[64px] bg-obsidian-glass backdrop-blur-[32px] border border-frost-border rounded-xl flex items-center justify-between px-6 glass-shimmer transition-all duration-300 active:scale-95 hover:border-primary/30">
+<span class="font-button text-button text-on-background tracking-wider">INITIATE SESSION</span>
+<div class="flex items-center space-x-2">
+<div class="w-1.5 h-1.5 rounded-full bg-primary animate-pulse"></div>
+<span class="material-symbols-outlined text-on-background group-hover:translate-x-1 transition-transform">arrow_forward</span>
+</div>
+</button>
+<!-- Secondary Actions -->
+<div class="flex items-center justify-center space-x-8">
+<a class="font-label-caps text-label-caps text-muted-slate hover:text-primary transition-colors py-2 uppercase" href="#">Create Core</a>
+<span class="w-1 h-1 rounded-full bg-outline-variant"></span>
+<a class="font-label-caps text-label-caps text-muted-slate hover:text-primary transition-colors py-2 uppercase" href="#">Protocol Docs</a>
+</div>
+</div>
+</main>
+<!-- UI Interaction Scripts -->
+<script>
+        // Subtle Mouse parallax for the background glows
+        document.addEventListener('mousemove', (e) => {
+            const x = e.clientX / window.innerWidth;
+            const y = e.clientY / window.innerHeight;
+            
+            const glows = document.querySelectorAll('.icy-glow');
+            glows.forEach(glow => {
+                glow.style.transform = `translate(${(x - 0.5) * 20}px, ${(y - 0.5) * 20}px)`;
+            });
+        });
+
+        // Entrance animations
+        document.addEventListener('DOMContentLoaded', () => {
+            const logo = document.querySelector('h1');
+            logo.style.opacity = '0';
+            logo.style.transform = 'translateY(20px)';
+            
+            setTimeout(() => {
+                logo.style.transition = 'all 1.2s cubic-bezier(0.2, 0.8, 0.2, 1)';
+                logo.style.opacity = '1';
+                logo.style.transform = 'translateY(0)';
+            }, 300);
+        });
+    </script>
+<style>
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</body></html>

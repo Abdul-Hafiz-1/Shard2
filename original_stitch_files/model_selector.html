@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Shard AI - Model Selector</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&amp;family=Outfit:wght@300;400;500;600&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            "colors": {
+                    "background": "#121317",
+                    "on-secondary": "#00354a",
+                    "tertiary-fixed": "#e0e3e5",
+                    "user-surface": "rgba(255, 255, 255, 0.1)",
+                    "on-tertiary": "#2d3133",
+                    "surface-tint": "#a4c9ff",
+                    "on-primary-fixed-variant": "#004883",
+                    "inverse-primary": "#0060ac",
+                    "secondary-container": "#00a6e0",
+                    "on-tertiary-fixed-variant": "#444749",
+                    "error-container": "#93000a",
+                    "surface-dim": "#121317",
+                    "obsidian-glass": "rgba(18, 20, 26, 0.6)",
+                    "surface-container-high": "#292a2e",
+                    "secondary": "#7bd0ff",
+                    "tertiary-container": "#a0a3a5",
+                    "error": "#ffb4ab",
+                    "surface": "#121317",
+                    "surface-container-highest": "#343439",
+                    "on-primary-fixed": "#001c39",
+                    "surface-container-low": "#1a1b20",
+                    "on-primary-container": "#003a6b",
+                    "inverse-on-surface": "#2f3035",
+                    "inverse-surface": "#e3e2e8",
+                    "secondary-fixed": "#c4e7ff",
+                    "on-surface-variant": "#c1c7d3",
+                    "primary-fixed": "#d4e3ff",
+                    "on-tertiary-container": "#36393b",
+                    "primary-fixed-dim": "#a4c9ff",
+                    "on-secondary-fixed": "#001e2c",
+                    "on-secondary-fixed-variant": "#004c69",
+                    "on-surface": "#e3e2e8",
+                    "on-primary": "#00315d",
+                    "on-error": "#690005",
+                    "muted-slate": "#94A3B8",
+                    "on-error-container": "#ffdad6",
+                    "frost-border": "rgba(255, 255, 255, 0.08)",
+                    "on-tertiary-fixed": "#191c1e",
+                    "on-secondary-container": "#00374d",
+                    "outline-variant": "#414751",
+                    "primary-container": "#60a5fa",
+                    "primary": "#a4c9ff",
+                    "outline": "#8b919d",
+                    "surface-container-lowest": "#0d0e12",
+                    "surface-bright": "#38393e",
+                    "tertiary": "#c4c7c9",
+                    "secondary-fixed-dim": "#7bd0ff",
+                    "tertiary-fixed-dim": "#c4c7c9",
+                    "surface-variant": "#343439",
+                    "on-background": "#e3e2e8",
+                    "surface-container": "#1f1f24",
+                    "input-overlay": "rgba(18, 20, 26, 0.8)"
+            },
+            "borderRadius": {
+                    "DEFAULT": "0.25rem",
+                    "lg": "0.5rem",
+                    "xl": "0.75rem",
+                    "full": "9999px"
+            },
+            "spacing": {
+                    "stack-sm": "0.5rem",
+                    "input-height": "56px",
+                    "gutter": "1rem",
+                    "margin-page": "1rem",
+                    "header-height": "64px",
+                    "stack-md": "1.5rem",
+                    "item-height": "64px"
+            },
+            "fontFamily": {
+                    "headline-lg-mobile": ["Space Grotesk"],
+                    "button": ["Space Grotesk"],
+                    "body-sm": ["Outfit"],
+                    "body-lg": ["Outfit"],
+                    "display-lg": ["Space Grotesk"],
+                    "headline-lg": ["Space Grotesk"],
+                    "label-caps": ["Outfit"],
+                    "headline-md": ["Space Grotesk"]
+            },
+            "fontSize": {
+                    "headline-lg-mobile": ["24px", {"lineHeight": "1.2", "fontWeight": "700"}],
+                    "button": ["15px", {"lineHeight": "1.0", "fontWeight": "500"}],
+                    "body-sm": ["13px", {"lineHeight": "1.4", "letterSpacing": "0.05em", "fontWeight": "400"}],
+                    "body-lg": ["16px", {"lineHeight": "1.5", "fontWeight": "300"}],
+                    "display-lg": ["48px", {"lineHeight": "1.1", "letterSpacing": "-0.04em", "fontWeight": "700"}],
+                    "headline-lg": ["32px", {"lineHeight": "1.2", "letterSpacing": "-0.02em", "fontWeight": "700"}],
+                    "label-caps": ["12px", {"lineHeight": "1.0", "letterSpacing": "0.1em", "fontWeight": "600"}],
+                    "headline-md": ["16px", {"lineHeight": "1.4", "fontWeight": "600"}]
+            }
+          },
+        },
+      }
+    </script>
+<style>
+        body {
+            background-color: #0B0C10;
+            overflow: hidden;
+        }
+        .glass-panel {
+            backdrop-filter: blur(32px);
+            -webkit-backdrop-filter: blur(32px);
+        }
+        .shimmer {
+            background: linear-gradient(90deg, transparent, rgba(96, 165, 250, 0.1), transparent);
+            background-size: 200% 100%;
+            animation: shimmer 3s infinite;
+        }
+        @keyframes shimmer {
+            0% { background-position: -200% 0; }
+            100% { background-position: 200% 0; }
+        }
+        .bottom-sheet-transition {
+            transition: transform 0.4s cubic-bezier(0.32, 0.72, 0, 1);
+        }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="flex flex-col h-screen text-on-surface">
+<!-- Top App Bar (Shared Component Anchor) -->
+<header class="fixed top-0 left-0 w-full z-50 flex items-center justify-between px-margin-page h-header-height bg-obsidian-glass dark:bg-obsidian-glass backdrop-blur-[32px] border-b border-frost-border shadow-lg">
+<div class="flex items-center gap-4">
+<button class="material-symbols-outlined text-primary hover:bg-user-surface transition-colors p-2 rounded-full active:scale-95 duration-200" data-icon="menu">menu</button>
+<h1 class="font-headline-md text-headline-md tracking-widest text-primary">SHARD AI</h1>
+</div>
+<div class="flex items-center">
+<div class="w-10 h-10 rounded-full border border-frost-border bg-user-surface overflow-hidden">
+<img alt="User Profile" class="w-full h-full object-cover" data-alt="A high-resolution close-up portrait of a sleek, minimalist digital avatar in a futuristic style. The avatar features glowing icy blue accents on dark metallic skin, set against a background of deep obsidian and crystalline textures. The lighting is dramatic and moody, emphasizing the premium and high-tech aesthetic of the Shard AI interface." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCJGoIIOb1pRbQUN6g-vij0ScjUJ_9GzosGn2lBXVK4orDaQ6iM0ZQocnPciYxj5yhH2wsYoI5uA_i5GocVKRJkFLsHwqc4mFmQ0hQnhzpLcoCgHHwUnVUaAzgveYif2gGA5QMt7Ol6C_pLXEoWbPTz_ID6vorMutRuk1ijjVTmw7V0kDQrezK1pwCaMC7cbZEdEN0gXq9wva43UhFjiSvIkvpF2IxEt1kIr89TrjcPlleOH-sqImFHghmezMv_JRLDathPkQulvLI"/>
+</div>
+</div>
+</header>
+<!-- Background Chat Context (Simulated) -->
+<main class="flex-1 pt-header-height pb-24 px-gutter max-w-[768px] mx-auto w-full space-y-stack-md overflow-y-auto opacity-50">
+<!-- AI Bubble -->
+<div class="flex flex-col items-start">
+<div class="max-w-[85%] p-4 rounded-xl rounded-tl-none obsidian-glass border border-frost-border border-l-2 border-l-primary-container">
+<p class="font-body-lg text-body-lg">How can I assist you today? I'm currently running on GPT-4 optimized for reasoning tasks.</p>
+</div>
+<span class="mt-2 ml-1 font-label-caps text-label-caps text-muted-slate">SHARD • 10:42 AM</span>
+</div>
+<!-- User Bubble -->
+<div class="flex flex-col items-end">
+<div class="max-w-[85%] p-4 rounded-xl rounded-tr-none bg-user-surface border border-frost-border">
+<p class="font-body-lg text-body-lg text-on-surface">Can you help me switch models? I want to try Claude 3 for this creative writing piece.</p>
+</div>
+<span class="mt-2 mr-1 font-label-caps text-label-caps text-muted-slate">YOU • 10:43 AM</span>
+</div>
+</main>
+<!-- Backdrop Blur Overlay -->
+<div class="fixed inset-0 bg-black/60 backdrop-blur-[8px] z-50 transition-opacity duration-300" id="backdrop"></div>
+<!-- Model Selector Bottom Sheet -->
+<section class="fixed bottom-0 left-0 w-full z-[60] bg-obsidian-glass backdrop-blur-[40px] border-t border-frost-border rounded-t-[24px] shadow-2xl bottom-sheet-transition translate-y-0 max-h-[751px] flex flex-col" id="model-sheet">
+<!-- Drag Handle -->
+<div class="w-full flex justify-center pt-3 pb-2">
+<div class="w-12 h-1.5 bg-on-surface-variant/30 rounded-full"></div>
+</div>
+<div class="px-6 pb-4 pt-2">
+<h2 class="font-headline-lg-mobile text-headline-lg-mobile text-on-surface mb-1">Select Model</h2>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Choose the intelligence engine for your current session.</p>
+</div>
+<!-- Models List -->
+<div class="flex-1 overflow-y-auto px-4 pb-12 space-y-3">
+<!-- GPT-4 (Active) -->
+<button class="w-full text-left p-4 rounded-2xl bg-primary-container/10 border border-primary/40 relative overflow-hidden group transition-all duration-300 flex items-center gap-4 active:scale-[0.98]">
+<div class="shimmer absolute inset-0 pointer-events-none opacity-40"></div>
+<div class="w-12 h-12 rounded-xl bg-primary-container flex items-center justify-center shadow-lg shadow-primary-container/20">
+<span class="material-symbols-outlined text-on-primary-container text-2xl" data-icon="bolt">bolt</span>
+</div>
+<div class="flex-1">
+<div class="flex items-center gap-2">
+<span class="font-headline-md text-headline-md text-primary">GPT-4</span>
+<div class="px-2 py-0.5 rounded-full bg-primary-container/20 border border-primary/20">
+<span class="font-label-caps text-label-caps text-primary text-[10px]">CURRENT</span>
+</div>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Most advanced reasoning and complex tasks.</p>
+</div>
+<div class="w-6 h-6 rounded-full bg-primary flex items-center justify-center">
+<span class="material-symbols-outlined text-on-primary text-sm" style="font-variation-settings: 'wght' 700;">check</span>
+</div>
+</button>
+<!-- Claude 3 Opus -->
+<button class="w-full text-left p-4 rounded-2xl hover:bg-user-surface border border-frost-border transition-all duration-300 flex items-center gap-4 active:scale-[0.98]">
+<div class="w-12 h-12 rounded-xl bg-surface-container-high border border-frost-border flex items-center justify-center">
+<span class="material-symbols-outlined text-secondary text-2xl" data-icon="auto_awesome">auto_awesome</span>
+</div>
+<div class="flex-1">
+<span class="font-headline-md text-headline-md text-on-surface">Claude 3 Opus</span>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Exceptional nuance and long-context creative work.</p>
+</div>
+<div class="w-6 h-6 rounded-full border-2 border-frost-border"></div>
+</button>
+<!-- Llama 3 -->
+<button class="w-full text-left p-4 rounded-2xl hover:bg-user-surface border border-frost-border transition-all duration-300 flex items-center gap-4 active:scale-[0.98]">
+<div class="w-12 h-12 rounded-xl bg-surface-container-high border border-frost-border flex items-center justify-center">
+<span class="material-symbols-outlined text-tertiary text-2xl" data-icon="terminal">terminal</span>
+</div>
+<div class="flex-1">
+<span class="font-headline-md text-headline-md text-on-surface">Llama 3</span>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Blazing fast performance for simple instructions.</p>
+</div>
+<div class="w-6 h-6 rounded-full border-2 border-frost-border"></div>
+</button>
+<!-- Gemini 1.5 Pro -->
+<button class="w-full text-left p-4 rounded-2xl hover:bg-user-surface border border-frost-border transition-all duration-300 flex items-center gap-4 active:scale-[0.98]">
+<div class="w-12 h-12 rounded-xl bg-surface-container-high border border-frost-border flex items-center justify-center">
+<span class="material-symbols-outlined text-primary text-2xl" data-icon="diamond">diamond</span>
+</div>
+<div class="flex-1">
+<span class="font-headline-md text-headline-md text-on-surface">Gemini 1.5 Pro</span>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Unrivaled multi-modal capabilities and speed.</p>
+</div>
+<div class="w-6 h-6 rounded-full border-2 border-frost-border"></div>
+</button>
+</div>
+<!-- Selection Footer -->
+<div class="p-6 border-t border-frost-border bg-surface-container-low/50 backdrop-blur-md">
+<button class="w-full h-[56px] bg-primary text-on-primary font-button text-button rounded-xl shadow-xl shadow-primary/20 hover:brightness-110 active:scale-[0.95] transition-all">
+                CONFIRM SELECTION
+            </button>
+</div>
+</section>
+<!-- Bottom Nav Bar (Shared Component Anchor) -->
+<nav class="fixed bottom-0 left-0 w-full z-50 flex justify-around items-center px-4 py-2 bg-obsidian-glass dark:bg-obsidian-glass backdrop-blur-[32px] border-t border-frost-border shadow-2xl">
+<div class="flex items-center justify-center bg-primary-container/20 text-primary rounded-xl p-2 active:scale-90 duration-150">
+<span class="material-symbols-outlined" data-icon="chat_bubble">chat_bubble</span>
+</div>
+<div class="flex items-center justify-center text-muted-slate p-2 hover:text-primary transition-all active:scale-90 duration-150">
+<span class="material-symbols-outlined" data-icon="history">history</span>
+</div>
+<div class="flex items-center justify-center text-muted-slate p-2 hover:text-primary transition-all active:scale-90 duration-150">
+<span class="material-symbols-outlined" data-icon="settings">settings</span>
+</div>
+</nav>
+<script>
+        // Simple Interaction Script
+        const backdrop = document.getElementById('backdrop');
+        const sheet = document.getElementById('model-sheet');
+        const confirmBtn = document.querySelector('button.bg-primary');
+
+        function closeSheet() {
+            sheet.style.transform = 'translateY(100%)';
+            backdrop.style.opacity = '0';
+            setTimeout(() => {
+                backdrop.style.pointerEvents = 'none';
+            }, 300);
+        }
+
+        backdrop.addEventListener('click', closeSheet);
+        confirmBtn.addEventListener('click', closeSheet);
+
+        // Simulated Touch Drag Handle (Visual Only)
+        let startY = 0;
+        sheet.addEventListener('touchstart', (e) => {
+            startY = e.touches[0].clientY;
+        });
+
+        sheet.addEventListener('touchmove', (e) => {
+            const currentY = e.touches[0].clientY;
+            const diff = currentY - startY;
+            if (diff > 0) {
+                sheet.style.transform = `translateY(${diff}px)`;
+            }
+        });
+
+        sheet.addEventListener('touchend', (e) => {
+            const currentY = e.changedTouches[0].clientY;
+            const diff = currentY - startY;
+            if (diff > 150) {
+                closeSheet();
+            } else {
+                sheet.style.transform = 'translateY(0)';
+            }
+        });
+    </script>
+</body></html>

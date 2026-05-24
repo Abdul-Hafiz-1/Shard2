@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>SHARD AI - Workspace</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&amp;family=Outfit:wght@300;400;500;600&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<style>
+        @keyframes pulse-glow {
+            0%, 100% { opacity: 0.4; transform: scale(1); }
+            50% { opacity: 1; transform: scale(1.1); }
+        }
+        .dot-glow {
+            animation: pulse-glow 1.5s infinite ease-in-out;
+        }
+        .dot-glow:nth-child(2) { animation-delay: 0.2s; }
+        .dot-glow:nth-child(3) { animation-delay: 0.4s; }
+        
+        .hide-scrollbar::-webkit-scrollbar { display: none; }
+        .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+        .glass-gradient-border {
+            position: relative;
+        }
+        .glass-gradient-border::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            border-radius: inherit;
+            padding: 1px;
+            background: linear-gradient(to bottom right, rgba(255,255,255,0.15), rgba(255,255,255,0.02));
+            -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+            mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+            -webkit-mask-composite: xor;
+            mask-composite: exclude;
+            pointer-events: none;
+        }
+    </style>
+<!-- Shared Tailwind Config -->
+<script id="tailwind-config">
+        tailwind.config = {
+          darkMode: "class",
+          theme: {
+            extend: {
+              "colors": {
+                      "background": "#121317",
+                      "on-secondary": "#00354a",
+                      "tertiary-fixed": "#e0e3e5",
+                      "user-surface": "rgba(255, 255, 255, 0.1)",
+                      "on-tertiary": "#2d3133",
+                      "surface-tint": "#a4c9ff",
+                      "on-primary-fixed-variant": "#004883",
+                      "inverse-primary": "#0060ac",
+                      "secondary-container": "#00a6e0",
+                      "on-tertiary-fixed-variant": "#444749",
+                      "error-container": "#93000a",
+                      "surface-dim": "#121317",
+                      "obsidian-glass": "rgba(18, 20, 26, 0.6)",
+                      "surface-container-high": "#292a2e",
+                      "secondary": "#7bd0ff",
+                      "tertiary-container": "#a0a3a5",
+                      "error": "#ffb4ab",
+                      "surface": "#121317",
+                      "surface-container-highest": "#343439",
+                      "on-primary-fixed": "#001c39",
+                      "surface-container-low": "#1a1b20",
+                      "on-primary-container": "#003a6b",
+                      "inverse-on-surface": "#2f3035",
+                      "inverse-surface": "#e3e2e8",
+                      "secondary-fixed": "#c4e7ff",
+                      "on-surface-variant": "#c1c7d3",
+                      "primary-fixed": "#d4e3ff",
+                      "on-tertiary-container": "#36393b",
+                      "primary-fixed-dim": "#a4c9ff",
+                      "on-secondary-fixed": "#001e2c",
+                      "on-secondary-fixed-variant": "#004c69",
+                      "on-surface": "#e3e2e8",
+                      "on-primary": "#00315d",
+                      "on-error": "#690005",
+                      "muted-slate": "#94A3B8",
+                      "on-error-container": "#ffdad6",
+                      "frost-border": "rgba(255, 255, 255, 0.08)",
+                      "on-tertiary-fixed": "#191c1e",
+                      "on-secondary-container": "#00374d",
+                      "outline-variant": "#414751",
+                      "primary-container": "#60a5fa",
+                      "primary": "#a4c9ff",
+                      "outline": "#8b919d",
+                      "surface-container-lowest": "#0d0e12",
+                      "surface-bright": "#38393e",
+                      "tertiary": "#c4c7c9",
+                      "secondary-fixed-dim": "#7bd0ff",
+                      "tertiary-fixed-dim": "#c4c7c9",
+                      "surface-variant": "#343439",
+                      "on-background": "#e3e2e8",
+                      "surface-container": "#1f1f24",
+                      "input-overlay": "rgba(18, 20, 26, 0.8)"
+              },
+              "borderRadius": {
+                      "DEFAULT": "0.25rem",
+                      "lg": "0.5rem",
+                      "xl": "0.75rem",
+                      "full": "9999px"
+              },
+              "spacing": {
+                      "stack-sm": "0.5rem",
+                      "input-height": "56px",
+                      "gutter": "1rem",
+                      "margin-page": "1rem",
+                      "header-height": "64px",
+                      "stack-md": "1.5rem",
+                      "item-height": "64px"
+              },
+              "fontFamily": {
+                      "headline-lg-mobile": ["Space Grotesk"],
+                      "button": ["Space Grotesk"],
+                      "body-sm": ["Outfit"],
+                      "body-lg": ["Outfit"],
+                      "display-lg": ["Space Grotesk"],
+                      "headline-lg": ["Space Grotesk"],
+                      "label-caps": ["Outfit"],
+                      "headline-md": ["Space Grotesk"]
+              },
+              "fontSize": {
+                      "headline-lg-mobile": ["24px", {"lineHeight": "1.2", "fontWeight": "700"}],
+                      "button": ["15px", {"lineHeight": "1.0", "fontWeight": "500"}],
+                      "body-sm": ["13px", {"lineHeight": "1.4", "letterSpacing": "0.05em", "fontWeight": "400"}],
+                      "body-lg": ["16px", {"lineHeight": "1.5", "fontWeight": "300"}],
+                      "display-lg": ["48px", {"lineHeight": "1.1", "letterSpacing": "-0.04em", "fontWeight": "700"}],
+                      "headline-lg": ["32px", {"lineHeight": "1.2", "letterSpacing": "-0.02em", "fontWeight": "700"}],
+                      "label-caps": ["12px", {"lineHeight": "1.0", "letterSpacing": "0.1em", "fontWeight": "600"}],
+                      "headline-md": ["16px", {"lineHeight": "1.4", "fontWeight": "600"}]
+              }
+            },
+          },
+        }
+    </script>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-background text-on-surface selection:bg-primary/30 min-h-screen overflow-hidden flex flex-col">
+<!-- Ambient Background Glows -->
+<div class="fixed inset-0 pointer-events-none z-0 overflow-hidden">
+<div class="absolute top-[-20%] left-[-10%] w-[60%] h-[60%] rounded-full bg-primary/5 blur-[120px]"></div>
+<div class="absolute bottom-[-10%] right-[-5%] w-[40%] h-[40%] rounded-full bg-secondary/5 blur-[100px]"></div>
+</div>
+<!-- TopAppBar -->
+<header class="fixed top-0 left-0 w-full z-50 flex items-center justify-between px-margin-page h-header-height bg-obsidian-glass backdrop-blur-[32px] border-b border-frost-border shadow-lg">
+<div class="flex items-center gap-4">
+<button class="p-2 rounded-lg hover:bg-user-surface transition-colors active:scale-95 duration-200">
+<span class="material-symbols-outlined text-primary">menu</span>
+</button>
+<h1 class="font-headline-md text-headline-md tracking-widest text-primary">SHARD AI</h1>
+</div>
+<div class="flex items-center gap-2">
+<div class="w-8 h-8 rounded-full overflow-hidden border border-frost-border">
+<img alt="User Profile" class="w-full h-full object-cover" data-alt="A close-up high-detail portrait of a sophisticated man with silver-tinged hair, wearing futuristic obsidian-rimmed glasses. The lighting is moody and cinematic, with soft blue ambient rim lighting reflecting off his skin, echoing a high-tech midnight frost aesthetic. The background is a deep charcoal blur, emphasizing his calm and elite expression." src="https://lh3.googleusercontent.com/aida-public/AB6AXuD0TsINdpgQvf-sG2gUcvG7ME-cvfopkuT15kqkzp6-X4nOOl7r_asjWkfDkLAEBheUATitJQHLHQ65TceBXqoB5CGpLHpjFbKu9EjPTpWx3r-c0AI0WBFVTSJfVMLAS7owSyhNo3AHBohYpqUJY03tk6tc1ZEnY6F1h-Sut6Is-6Q1wT3ONdWtDobE_qocmqBEnR-Cr-_gA7V0ab_BcGr0bagZjw0ORorkU8UawP1XX3UoVwRfCkdMFafLXOQ_9pildZoeCuICg0o"/>
+</div>
+</div>
+</header>
+<!-- Main Chat Area -->
+<main class="flex-1 overflow-y-auto pt-header-height pb-[120px] px-margin-page hide-scrollbar relative z-10">
+<div class="max-w-[768px] mx-auto w-full py-stack-md flex flex-col gap-6">
+<!-- Message: AI -->
+<div class="flex flex-col gap-2 max-w-[85%] self-start group">
+<div class="flex items-center gap-2 mb-1 px-1">
+<span class="material-symbols-outlined text-primary text-[18px]" style="font-variation-settings: 'FILL' 1;">auto_awesome</span>
+<span class="font-label-caps text-label-caps text-primary/70">SHARD CORE</span>
+</div>
+<div class="bg-obsidian-glass border-l-2 border-primary border-frost-border p-4 rounded-xl backdrop-blur-md glass-gradient-border shadow-sm">
+<p class="font-body-lg text-body-lg text-on-surface leading-relaxed">
+                        Welcome to the Elite Shard interface. I have initialized the workspace with GPT-4 protocols. How shall we accelerate your workflow today?
+                    </p>
+</div>
+</div>
+<!-- Message: User -->
+<div class="flex flex-col gap-2 max-w-[85%] self-end">
+<div class="bg-user-surface p-4 rounded-xl backdrop-blur-md border border-frost-border shadow-sm">
+<p class="font-body-lg text-body-lg text-on-surface">
+                        Can you analyze the market trends for generative AI in the high-end luxury sector?
+                    </p>
+</div>
+<span class="font-label-caps text-label-caps text-muted-slate text-right px-1">12:04 PM</span>
+</div>
+<!-- Message: AI (Typing Indicator) -->
+<div class="flex flex-col gap-2 max-w-[85%] self-start">
+<div class="flex items-center gap-2 mb-1 px-1">
+<span class="material-symbols-outlined text-primary text-[18px]" style="font-variation-settings: 'FILL' 1;">auto_awesome</span>
+<span class="font-label-caps text-label-caps text-primary/70">ANALYZING</span>
+</div>
+<div class="bg-obsidian-glass border-l-2 border-primary border-frost-border p-5 rounded-xl backdrop-blur-md glass-gradient-border">
+<div class="flex gap-2 items-center">
+<div class="w-2 h-2 rounded-full bg-primary dot-glow"></div>
+<div class="w-2 h-2 rounded-full bg-primary dot-glow"></div>
+<div class="w-2 h-2 rounded-full bg-primary dot-glow"></div>
+</div>
+</div>
+</div>
+</div>
+</main>
+<!-- Floating Input Field -->
+<footer class="fixed bottom-0 left-0 w-full p-margin-page z-50">
+<div class="max-w-[768px] mx-auto relative group">
+<div class="flex items-center bg-input-overlay backdrop-blur-[32px] border border-frost-border rounded-2xl p-2 px-4 shadow-2xl h-input-height focus-within:border-primary/40 transition-all duration-300">
+<!-- Model Badge -->
+<div class="flex items-center gap-2 bg-primary/10 border border-primary/20 rounded-full px-3 py-1 mr-3 h-8 shrink-0">
+<span class="material-symbols-outlined text-primary text-[16px]" style="font-variation-settings: 'FILL' 1;">bolt</span>
+<span class="font-label-caps text-label-caps text-primary">GPT-4</span>
+</div>
+<input class="bg-transparent border-none focus:ring-0 text-on-surface font-body-lg text-body-lg w-full placeholder:text-muted-slate" placeholder="Send a message..." type="text"/>
+<div class="flex items-center gap-2">
+<button class="p-2 rounded-lg hover:bg-user-surface text-muted-slate transition-colors">
+<span class="material-symbols-outlined">attachment</span>
+</button>
+<button class="p-2 rounded-xl bg-primary text-on-primary-fixed shadow-lg shadow-primary/20 active:scale-95 transition-all">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">arrow_upward</span>
+</button>
+</div>
+</div>
+<!-- Subtle reflection light under the input -->
+<div class="absolute inset-x-4 -bottom-1 h-px bg-gradient-to-r from-transparent via-primary/30 to-transparent"></div>
+</div>
+</footer>
+<!-- BottomNavBar (Only icons_only for mobile reference as per JSON) -->
+<nav class="fixed bottom-0 left-0 w-full z-40 flex justify-around items-center px-4 py-2 bg-obsidian-glass backdrop-blur-[32px] border-t border-frost-border md:hidden hidden">
+<div class="flex items-center justify-center bg-primary-container/20 text-primary rounded-xl p-2">
+<span class="material-symbols-outlined">chat_bubble</span>
+</div>
+<div class="flex items-center justify-center text-muted-slate p-2 hover:text-primary transition-all">
+<span class="material-symbols-outlined">history</span>
+</div>
+<div class="flex items-center justify-center text-muted-slate p-2 hover:text-primary transition-all">
+<span class="material-symbols-outlined">settings</span>
+</div>
+</nav>
+<!-- Side Drawer (Hidden by default) -->
+<aside class="fixed inset-y-0 left-0 z-[60] w-80 bg-surface border-r border-frost-border backdrop-blur-32 -translate-x-full transition-transform duration-300 ease-in-out p-gutter flex flex-col" id="nav-drawer">
+<div class="flex items-center gap-4 mb-8">
+<div class="w-12 h-12 rounded-xl overflow-hidden border border-primary/20 shadow-lg shadow-primary/5">
+<img alt="User Avatar" class="w-full h-full object-cover" data-alt="A portrait of an elite user in a high-tech environment. Soft cool lighting from monitors reflects on his face, creating a modern, professional aesthetic. The color palette is composed of deep blacks and icy blues, matching the overall dark mode theme of a premium AI interface." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCd3Y1UqOvqAJhxbP_LgUyrouN1wJCg9vNqjkBscjZJrB27ojIAEqHgbX36wNoxjiS6FzVwMxRr3mzo781l2vp3GIMtpijlC9ELJO57hk8WM3hkhyEayD8BxWxLVgkleMuQm3iJvkXJ3QfMNa9Ib4LZjCj6hIr_FmEAIl0jDhP1DqQNqrRhqF0jeKvSBEeooyDA3gayWVTgHs7Q1psHx5gDMgiQcey110pAwpiw2unYmRVf5lBYQNoxW77yIwOXfZNxu_ceOD7n0GY"/>
+</div>
+<div>
+<h3 class="font-headline-md text-headline-md text-primary">Elite Member</h3>
+<p class="font-body-sm text-body-sm text-muted-slate">Pro Plan Active</p>
+</div>
+</div>
+<nav class="flex flex-col gap-1">
+<button class="flex items-center gap-4 px-4 py-4 rounded-lg bg-user-surface text-primary border-l-2 border-primary transition-all">
+<span class="material-symbols-outlined">add</span>
+<span class="font-body-lg text-body-lg">New Chat</span>
+</button>
+<button class="flex items-center gap-4 px-4 py-4 rounded-lg text-on-surface-variant hover:bg-surface-container-high transition-all">
+<span class="material-symbols-outlined">history</span>
+<span class="font-body-lg text-body-lg">History</span>
+</button>
+<button class="flex items-center gap-4 px-4 py-4 rounded-lg text-on-surface-variant hover:bg-surface-container-high transition-all">
+<span class="material-symbols-outlined">auto_awesome_motion</span>
+<span class="font-body-lg text-body-lg">Vault</span>
+</button>
+<button class="flex items-center gap-4 px-4 py-4 rounded-lg text-on-surface-variant hover:bg-surface-container-high transition-all">
+<span class="material-symbols-outlined">settings</span>
+<span class="font-body-lg text-body-lg">Settings</span>
+</button>
+</nav>
+<div class="mt-auto pt-4 border-t border-frost-border">
+<span class="font-label-caps text-label-caps text-muted-slate">v2.4.0</span>
+</div>
+</aside>
+<script>
+        // Micro-interactions and Drawer Toggle
+        const menuBtn = document.querySelector('header button');
+        const drawer = document.getElementById('nav-drawer');
+        let drawerOpen = false;
+
+        menuBtn.addEventListener('click', () => {
+            drawerOpen = !drawerOpen;
+            drawer.style.transform = drawerOpen ? 'translateX(0)' : 'translateX(-100%)';
+        });
+
+        // Close drawer on background click
+        document.addEventListener('click', (e) => {
+            if (drawerOpen && !drawer.contains(e.target) && !menuBtn.contains(e.target)) {
+                drawerOpen = false;
+                drawer.style.transform = 'translateX(-100%)';
+            }
+        });
+
+        // Scroll animation for header
+        const main = document.querySelector('main');
+        const header = document.querySelector('header');
+        main.addEventListener('scroll', () => {
+            if (main.scrollTop > 10) {
+                header.classList.add('shadow-2xl');
+                header.style.backgroundColor = 'rgba(18, 20, 26, 0.9)';
+            } else {
+                header.classList.remove('shadow-2xl');
+                header.style.backgroundColor = 'rgba(18, 20, 26, 0.6)';
+            }
+        });
+    </script>
+</body></html>
