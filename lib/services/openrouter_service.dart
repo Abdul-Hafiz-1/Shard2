@@ -1,22 +1,75 @@
 import 'dart:async';
 import 'dart:convert';
+import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 import '../models/ai_model.dart';
 
 class OpenRouterService {
   static const String baseUrl = 'https://openrouter.ai/api/v1/chat/completions';
 
+  static Future<int> checkApiKeyStatus(String apiKey) async {
+    if (apiKey.trim().isEmpty) return 200; // Treated as valid mock mode
+    try {
+      final response = await http.get(
+        Uri.parse('https://openrouter.ai/api/v1/auth/key'),
+        headers: {
+          'Authorization': 'Bearer $apiKey',
+        },
+      ).timeout(const Duration(seconds: 4));
+      return response.statusCode;
+    } catch (_) {
+      return 500; // Connection/timeout error
+    }
+  }
+
+  static Future<Set<String>> fetchOnlineModelIds({String? apiKey}) async {
+    try {
+      final Map<String, String> headers = {};
+      if (apiKey != null && apiKey.trim().isNotEmpty) {
+        headers['Authorization'] = 'Bearer $apiKey';
+      }
+      final response = await http.get(
+        Uri.parse('https://openrouter.ai/api/v1/models'),
+        headers: headers,
+      ).timeout(const Duration(seconds: 5));
+      if (response.statusCode == 200) {
+        final data = jsonDecode(response.body);
+        if (data is Map && data.containsKey('data')) {
+          final list = data['data'] as List;
+          return list.map((m) => m['id']?.toString() ?? '').toSet();
+        }
+      }
+      return {};
+    } catch (_) {
+      return {};
+    }
+  }
+
   /// Sends a query to the dynamic OpenRouter API with full multi-turn conversation memory history.
   /// Properly intercepts JSON error payloads from the SSE stream and yields them as readable text.
   static Stream<String> queryModelStream({
     required String apiKey,
     required String modelId,
-    required List<Map<String, String>> history,
+    required List<Map<String, dynamic>> history,
   }) async* {
     if (apiKey.trim().isEmpty) {
       // High-Fidelity Mock Mode using the latest prompt
-      final latestPrompt = history.isNotEmpty ? history.last['content'] ?? '' : '';
-      yield* _generateMockStream(modelId, latestPrompt);
+      String latestText = '';
+      if (history.isNotEmpty) {
+        final content = history.last['content'];
+        if (content is String) {
+          latestText = content;
+        } else if (content is List) {
+          final textItem = content.firstWhere(
+            (item) => item is Map && item['type'] == 'text',
+            orElse: () => null,
+          );
+          if (textItem != null) {
+            latestText = textItem['text']?.toString() ?? '';
+          }
+        }
+      }
+      yield* _generateMockStream(modelId, latestText);
       return;
     }
 
@@ -45,10 +98,12 @@ class OpenRouterService {
 
         bool isThinking = false;
         await for (final line in stream) {
-          if (line.trim().isEmpty) continue;
+          final trimmed = line.trim();
+          if (trimmed.isEmpty) continue;
 
-          if (line.startsWith('data: ')) {
-            final dataStr = line.substring(6).trim();
+          // Support both "data: " and "data:" (without space)
+          if (trimmed.startsWith('data:')) {
+            final dataStr = trimmed.substring(trimmed.startsWith('data: ') ? 6 : 5).trim();
             if (dataStr == '[DONE]') {
               if (isThinking) {
                 yield '</thinking>';
@@ -99,8 +154,9 @@ class OpenRouterService {
                 }
                 yield token;
               }
-            } catch (_) {
+            } catch (e) {
               // Ignore partial JSON boundary chunks — common in SSE streams
+              debugPrint('[SHARD DEBUG] SSE JSON parse error (could be partial chunk): $e');
             }
           }
         }

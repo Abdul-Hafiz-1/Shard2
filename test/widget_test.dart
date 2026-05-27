@@ -13,7 +13,7 @@ void main() {
     // Pump frames to allow asynchronous initialization and route transition to complete
     await tester.pump(const Duration(milliseconds: 300));
 
-    // Verify that the splash screen title 'SHARD' is found on the active canvas
-    expect(find.text('SHARD'), findsOneWidget);
+    // Verify that the splash screen title 'Shard' is found on the active canvas
+    expect(find.text('Shard'), findsOneWidget);
   });
 }

@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:google_fonts/google_fonts.dart';
 import '../theme/shard_style.dart';
 import '../models/chat_message.dart';
 import '../providers/chat_provider.dart';
-import 'glass_container.dart';
 
 class JuryResponseCard extends StatefulWidget {
   final String promptText;
@@ -22,14 +22,12 @@ class JuryResponseCard extends StatefulWidget {
 }
 
 class _JuryResponseCardState extends State<JuryResponseCard> {
-  late PageController _pageController;
   int _activeIndex = 0;
   bool _isComparing = false;
 
   @override
   void initState() {
     super.initState();
-    _pageController = PageController(initialPage: _activeIndex);
     // Listen to provider so streaming tokens rebuild this card
     widget.provider.addListener(_onProviderChanged);
   }
@@ -46,7 +44,6 @@ class _JuryResponseCardState extends State<JuryResponseCard> {
   @override
   void dispose() {
     widget.provider.removeListener(_onProviderChanged);
-    _pageController.dispose();
     super.dispose();
   }
 
@@ -77,6 +74,7 @@ class _JuryResponseCardState extends State<JuryResponseCard> {
   }
 
   Widget _buildHeaderTabs(List<ChatMessage> replies) {
+    final isDark = widget.provider.isDarkMode;
     return Row(
       children: [
         Expanded(
@@ -88,27 +86,40 @@ class _JuryResponseCardState extends State<JuryResponseCard> {
                 final isSel = _activeIndex == i;
                 return Padding(
                   padding: const EdgeInsets.only(right: 8),
-                  child: ChoiceChip(
-                    label: Text(
-                      reply.senderName,
-                      style: ShardTextStyles.labelCaps(context).copyWith(
-                        fontSize: 9,
-                        color: isSel ? Colors.black : ShardColors.onSurfaceVariant,
+                  child: InkWell(
+                    onTap: () {
+                      setState(() {
+                        _activeIndex = i;
+                      });
+                    },
+                    borderRadius: BorderRadius.circular(16),
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                      decoration: BoxDecoration(
+                        color: isSel
+                            ? ShardColors.cardBackground(isDark)
+                            : Colors.transparent,
+                        borderRadius: BorderRadius.circular(16),
+                        border: Border.all(
+                          color: isSel ? ShardColors.border(isDark) : Colors.transparent,
+                        ),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(Icons.auto_awesome, size: 10, color: reply.modelColor),
+                          const SizedBox(width: 6),
+                          Text(
+                            reply.senderName,
+                            style: GoogleFonts.inter(
+                              fontSize: 11,
+                              fontWeight: isSel ? FontWeight.w600 : FontWeight.normal,
+                              color: isSel ? ShardColors.text(isDark) : ShardColors.textMuted(isDark),
+                            ),
+                          ),
+                        ],
                       ),
                     ),
-                    selected: isSel,
-                    selectedColor: reply.modelColor,
-                    backgroundColor: ShardColors.surfaceContainerLow.withOpacity(0.3),
-                    onSelected: (val) {
-                      if (val) {
-                        setState(() {
-                          _activeIndex = i;
-                          _pageController.animateToPage(i,
-                              duration: const Duration(milliseconds: 250),
-                              curve: Curves.easeOut);
-                        });
-                      }
-                    },
                   ),
                 );
               }),
@@ -123,30 +134,27 @@ class _JuryResponseCardState extends State<JuryResponseCard> {
   }
 
   Widget _buildNavArrows(List<ChatMessage> replies) {
+    final isDark = widget.provider.isDarkMode;
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
         IconButton(
           constraints: const BoxConstraints(),
           padding: const EdgeInsets.all(4),
-          icon: const Icon(Icons.chevron_left, color: ShardColors.onSurfaceVariant, size: 18),
+          icon: Icon(Icons.chevron_left, color: ShardColors.textMuted(isDark), size: 18),
           onPressed: _activeIndex > 0
               ? () => setState(() {
                     _activeIndex--;
-                    _pageController.animateToPage(_activeIndex,
-                        duration: const Duration(milliseconds: 250), curve: Curves.easeOut);
                   })
               : null,
         ),
         IconButton(
           constraints: const BoxConstraints(),
           padding: const EdgeInsets.all(4),
-          icon: const Icon(Icons.chevron_right, color: ShardColors.onSurfaceVariant, size: 18),
+          icon: Icon(Icons.chevron_right, color: ShardColors.textMuted(isDark), size: 18),
           onPressed: _activeIndex < replies.length - 1
               ? () => setState(() {
                     _activeIndex++;
-                    _pageController.animateToPage(_activeIndex,
-                        duration: const Duration(milliseconds: 250), curve: Curves.easeOut);
                   })
               : null,
         ),
@@ -155,6 +163,7 @@ class _JuryResponseCardState extends State<JuryResponseCard> {
   }
 
   Widget _buildCompareToggle() {
+    final isDark = widget.provider.isDarkMode;
     return InkWell(
       onTap: () => setState(() => _isComparing = !_isComparing),
       borderRadius: BorderRadius.circular(20),
@@ -163,47 +172,36 @@ class _JuryResponseCardState extends State<JuryResponseCard> {
         decoration: BoxDecoration(
           shape: BoxShape.circle,
           color: _isComparing
-              ? ShardColors.primary.withOpacity(0.15)
-              : ShardColors.surfaceContainerHighest.withOpacity(0.3),
+              ? ShardColors.text(isDark).withOpacity(0.1)
+              : Colors.transparent,
           border: Border.all(
-            color: _isComparing ? ShardColors.primary : ShardColors.frostBorder,
+            color: _isComparing ? ShardColors.text(isDark) : ShardColors.border(isDark),
           ),
         ),
         child: Icon(
           _isComparing ? Icons.dashboard_outlined : Icons.compare_arrows,
           size: 14,
-          color: _isComparing ? ShardColors.primary : ShardColors.onSurface,
+          color: ShardColors.text(isDark),
         ),
       ),
     );
   }
 
   Widget _buildStandardPageView(List<ChatMessage> replies) {
-    return SizedBox(
-      key: const ValueKey('standard'),
-      height: 320,
-      child: PageView.builder(
-        controller: _pageController,
-        physics: const BouncingScrollPhysics(),
-        onPageChanged: (i) => setState(() => _activeIndex = i),
-        itemCount: replies.length,
-        itemBuilder: (context, i) {
-          return ResponsePanel(
-            key: ValueKey(replies[i].id),
-            reply: replies[i],
-            provider: widget.provider,
-            promptText: widget.promptText,
-            responseGroup: widget.responseGroup,
-          );
-        },
-      ),
+    return ResponsePanel(
+      key: ValueKey(replies[_activeIndex].id),
+      reply: replies[_activeIndex],
+      provider: widget.provider,
+      promptText: widget.promptText,
+      responseGroup: widget.responseGroup,
     );
   }
 
   Widget _buildComparisonView(List<ChatMessage> replies) {
+    final isDark = widget.provider.isDarkMode;
     return SizedBox(
       key: const ValueKey('compare'),
-      height: 360,
+      height: 480,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -212,9 +210,10 @@ class _JuryResponseCardState extends State<JuryResponseCard> {
             children: [
               Text(
                 'Jury Comparison Matrix',
-                style: ShardTextStyles.labelCaps(context).copyWith(
-                  color: ShardColors.primary,
-                  fontSize: 10,
+                style: GoogleFonts.inter(
+                  color: ShardColors.text(isDark),
+                  fontSize: 12,
+                  fontWeight: FontWeight.bold,
                 ),
               ),
               _buildCompareToggle(),
@@ -247,8 +246,6 @@ class _JuryResponseCardState extends State<JuryResponseCard> {
   }
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
-
 class ResponsePanel extends StatefulWidget {
   final ChatMessage reply;
   final ChatProvider provider;
@@ -273,7 +270,6 @@ class _ResponsePanelState extends State<ResponsePanel> {
   bool _isHovered = false;
   final Map<String, bool> _thinkingExpanded = {};
 
-  // Own listener so PageView cache doesn't block updates
   @override
   void initState() {
     super.initState();
@@ -313,7 +309,7 @@ class _ResponsePanelState extends State<ResponsePanel> {
 
   @override
   Widget build(BuildContext context) {
-    // Re-fetch the latest reply from the provider so streaming updates show
+    final isDark = widget.provider.isDarkMode;
     final replies = widget.provider.getRepliesForGroup(widget.responseGroup);
     final reply = replies.firstWhere(
       (m) => m.id == widget.reply.id,
@@ -339,6 +335,29 @@ class _ResponsePanelState extends State<ResponsePanel> {
 
     final bool hasThoughts = thinkingText.isNotEmpty;
     final bool isExpanded = _thinkingExpanded[reply.id] ?? true;
+    final bool useFlex = widget.fixedWidth != null;
+
+    final Widget answerBody = isTyping && answerText.isEmpty && !hasThoughts
+        ? ShimmerLoadingPanel(modelColor: reply.modelColor)
+        : answerText.isNotEmpty
+            ? SelectableText(
+                answerText,
+                style: GoogleFonts.inter(
+                  fontSize: 14.5,
+                  height: 1.55,
+                  color: ShardColors.text(isDark),
+                ),
+              )
+            : !isTyping
+                ? Text(
+                    'No response received. Check your API key and model availability.',
+                    style: GoogleFonts.inter(
+                      color: ShardColors.textMuted(isDark),
+                      fontStyle: FontStyle.italic,
+                      fontSize: 12,
+                    ),
+                  )
+                : const SizedBox.shrink();
 
     return MouseRegion(
       onEnter: (_) => setState(() => _isHovered = true),
@@ -349,207 +368,191 @@ class _ResponsePanelState extends State<ResponsePanel> {
           width: widget.fixedWidth,
           margin: const EdgeInsets.only(bottom: 4),
           constraints: const BoxConstraints(minHeight: 120),
-          child: GlassContainer(
-            borderRadius: 16.0,
-            border: Border(
-              left: BorderSide(color: reply.modelColor, width: 3.0),
-              top: BorderSide(color: ShardColors.frostBorder),
-              right: BorderSide(color: ShardColors.frostBorder),
-              bottom: BorderSide(color: ShardColors.frostBorder),
-            ),
-            padding: const EdgeInsets.all(16.0),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.max,
-              children: [
-                // Header
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Row(
-                      children: [
-                        Icon(Icons.auto_awesome, color: reply.modelColor, size: 14),
-                        const SizedBox(width: 8),
-                        Text(
-                          reply.senderName.toUpperCase(),
-                          style: ShardTextStyles.labelCaps(context).copyWith(
-                            color: reply.modelColor,
-                            fontSize: 9,
-                            fontWeight: FontWeight.bold,
-                          ),
+          decoration: BoxDecoration(
+            color: ShardColors.cardBackground(isDark),
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(color: ShardColors.border(isDark)),
+          ),
+          padding: const EdgeInsets.all(16.0),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: useFlex ? MainAxisSize.max : MainAxisSize.min,
+            children: [
+              // Header
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Row(
+                    children: [
+                      Icon(Icons.auto_awesome, color: reply.modelColor, size: 14),
+                      const SizedBox(width: 8),
+                      Text(
+                        reply.senderName.toUpperCase(),
+                        style: GoogleFonts.inter(
+                          color: reply.modelColor,
+                          fontSize: 10,
+                          fontWeight: FontWeight.bold,
                         ),
-                      ],
-                    ),
-                    Row(
-                      children: [
-                        if (isTyping) ...[
-                          _TypingDot(color: reply.modelColor),
-                          const SizedBox(width: 6),
-                        ],
-                        Text(
-                          isTyping ? 'STREAMING' : 'DONE',
-                          style: ShardTextStyles.labelCaps(context).copyWith(
-                            color: isTyping
-                                ? reply.modelColor
-                                : ShardColors.mutedSlate.withOpacity(0.5),
-                            fontSize: 7,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 12),
-
-                // Thinking block (collapsible)
-                if (hasThoughts) ...[
-                  GestureDetector(
-                    onTap: () => setState(() {
-                      _thinkingExpanded[reply.id] = !isExpanded;
-                    }),
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                      margin: const EdgeInsets.only(bottom: 8),
-                      decoration: BoxDecoration(
-                        color: ShardColors.surfaceContainerLow.withOpacity(0.3),
-                        borderRadius: BorderRadius.circular(6),
-                        border: Border.all(color: ShardColors.frostBorder),
                       ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Icon(Icons.psychology_outlined, color: reply.modelColor, size: 12),
-                          const SizedBox(width: 6),
-                          Text(
-                            isTyping && answerText.isEmpty ? 'THINKING...' : 'THOUGHT CHAIN',
-                            style: ShardTextStyles.labelCaps(context)
-                                .copyWith(fontSize: 7, color: ShardColors.mutedSlate),
-                          ),
-                          const SizedBox(width: 6),
-                          Icon(
-                            isExpanded ? Icons.expand_less : Icons.expand_more,
-                            color: ShardColors.mutedSlate,
-                            size: 10,
-                          ),
-                        ],
-                      ),
-                    ),
+                    ],
                   ),
-                  AnimatedCrossFade(
-                    duration: const Duration(milliseconds: 250),
-                    crossFadeState:
-                        isExpanded ? CrossFadeState.showFirst : CrossFadeState.showSecond,
-                    firstChild: Container(
-                      width: double.infinity,
-                      margin: const EdgeInsets.only(left: 4, bottom: 12, right: 4),
-                      padding: const EdgeInsets.only(left: 8),
-                      decoration: const BoxDecoration(
-                        border: Border(
-                          left: BorderSide(color: ShardColors.outline, width: 2),
+                  Row(
+                    children: [
+                      if (isTyping) ...[
+                        _TypingDot(color: reply.modelColor),
+                        const SizedBox(width: 6),
+                      ],
+                      Text(
+                        isTyping ? 'STREAMING' : 'DONE',
+                        style: GoogleFonts.inter(
+                          color: isTyping
+                              ? reply.modelColor
+                              : ShardColors.textMuted(isDark).withOpacity(0.5),
+                          fontSize: 9,
+                          fontWeight: FontWeight.bold,
                         ),
                       ),
-                      child: Text(
-                        thinkingText,
-                        style: ShardTextStyles.bodySm(context).copyWith(
-                          fontStyle: FontStyle.italic,
-                          color: ShardColors.mutedSlate.withOpacity(0.7),
-                          fontSize: 12,
-                        ),
-                      ),
-                    ),
-                    secondChild: const SizedBox.shrink(),
+                    ],
                   ),
                 ],
+              ),
+              const SizedBox(height: 12),
 
-                // Answer text or shimmer — scrollable inside the fixed card
-                Expanded(
-                  child: SingleChildScrollView(
-                    physics: const BouncingScrollPhysics(),
-                    child: Padding(
-                      padding: const EdgeInsets.only(bottom: 4),
-                      child: isTyping && answerText.isEmpty && !hasThoughts
-                          ? ShimmerLoadingPanel(modelColor: reply.modelColor)
-                          : answerText.isNotEmpty
-                              ? SelectableText(
-                                  answerText,
-                                  style: ShardTextStyles.bodyLg(context).copyWith(
-                                    fontSize: 14,
-                                    height: 1.55,
-                                  ),
-                                )
-                              : !isTyping
-                                  ? Text(
-                                      'No response received. Check your API key and model availability.',
-                                      style: ShardTextStyles.bodySm(context).copyWith(
-                                        color: ShardColors.mutedSlate,
-                                        fontStyle: FontStyle.italic,
-                                        fontSize: 12,
-                                      ),
-                                    )
-                                  : const SizedBox.shrink(),
+              // Thinking block
+              if (hasThoughts) ...[
+                GestureDetector(
+                  onTap: () => setState(() {
+                    _thinkingExpanded[reply.id] = !isExpanded;
+                  }),
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                    margin: const EdgeInsets.only(bottom: 8),
+                    decoration: BoxDecoration(
+                      color: ShardColors.sidebarBackground(isDark),
+                      borderRadius: BorderRadius.circular(6),
+                      border: Border.all(color: ShardColors.border(isDark)),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(Icons.psychology_outlined, color: reply.modelColor, size: 12),
+                        const SizedBox(width: 6),
+                        Text(
+                          isTyping && answerText.isEmpty ? 'THINKING...' : 'THOUGHT CHAIN',
+                          style: GoogleFonts.inter(
+                            fontSize: 9,
+                            fontWeight: FontWeight.bold,
+                            color: ShardColors.textMuted(isDark),
+                          ),
+                        ),
+                        const SizedBox(width: 6),
+                        Icon(
+                          isExpanded ? Icons.expand_less : Icons.expand_more,
+                          color: ShardColors.textMuted(isDark),
+                          size: 10,
+                        ),
+                      ],
                     ),
                   ),
                 ),
-
-                // Action row
-                const SizedBox(height: 12),
-                Divider(color: ShardColors.frostBorder, height: 1),
-                const SizedBox(height: 6),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    AnimatedOpacity(
-                      opacity: _isHovered ? 1.0 : 0.3,
-                      duration: const Duration(milliseconds: 200),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          IconButton(
-                            iconSize: 16,
-                            constraints: const BoxConstraints(),
-                            padding: const EdgeInsets.all(4),
-                            icon: const Icon(Icons.copy_outlined, color: ShardColors.mutedSlate),
-                            tooltip: 'Copy',
-                            onPressed:
-                                answerText.isEmpty ? null : () => _copy(answerText),
-                          ),
-                          const SizedBox(width: 8),
-                          IconButton(
-                            iconSize: 16,
-                            constraints: const BoxConstraints(),
-                            padding: const EdgeInsets.all(4),
-                            icon: const Icon(Icons.refresh_outlined, color: ShardColors.mutedSlate),
-                            tooltip: 'Regenerate',
-                            onPressed: isTyping
-                                ? null
-                                : () => widget.provider.regenerateModelReply(
-                                      widget.responseGroup,
-                                      reply.sender,
-                                      widget.promptText,
-                                    ),
-                          ),
-                        ],
+                AnimatedCrossFade(
+                  duration: const Duration(milliseconds: 250),
+                  crossFadeState:
+                      isExpanded ? CrossFadeState.showFirst : CrossFadeState.showSecond,
+                  firstChild: Container(
+                    width: double.infinity,
+                    margin: const EdgeInsets.only(left: 4, bottom: 12, right: 4),
+                    padding: const EdgeInsets.only(left: 8),
+                    decoration: BoxDecoration(
+                      border: Border(
+                        left: BorderSide(color: ShardColors.border(isDark), width: 2),
                       ),
                     ),
-                    Text(
-                      'FREE ENGINE',
-                      style: ShardTextStyles.labelCaps(context).copyWith(
-                        fontSize: 7,
-                        color: ShardColors.mutedSlate.withOpacity(0.4),
+                    child: Text(
+                      thinkingText,
+                      style: GoogleFonts.inter(
+                        fontStyle: FontStyle.italic,
+                        color: ShardColors.textMuted(isDark).withOpacity(0.7),
+                        fontSize: 12,
                       ),
                     ),
-                  ],
+                  ),
+                  secondChild: const SizedBox.shrink(),
                 ),
               ],
-            ),
+
+              // Answer Body with self-scaling height
+              useFlex
+                  ? Expanded(
+                      child: SingleChildScrollView(
+                        physics: const BouncingScrollPhysics(),
+                        child: Padding(
+                          padding: const EdgeInsets.only(bottom: 4),
+                          child: answerBody,
+                        ),
+                      ),
+                    )
+                  : Padding(
+                      padding: const EdgeInsets.only(bottom: 12),
+                      child: answerBody,
+                    ),
+
+              // Action row
+              Divider(color: ShardColors.border(isDark), height: 1),
+              const SizedBox(height: 6),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  AnimatedOpacity(
+                    opacity: _isHovered ? 1.0 : 0.3,
+                    duration: const Duration(milliseconds: 200),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        IconButton(
+                          iconSize: 16,
+                          constraints: const BoxConstraints(),
+                          padding: const EdgeInsets.all(4),
+                          icon: Icon(Icons.copy_outlined, color: ShardColors.textMuted(isDark)),
+                          tooltip: 'Copy',
+                          onPressed:
+                              answerText.isEmpty ? null : () => _copy(answerText),
+                        ),
+                        const SizedBox(width: 8),
+                        IconButton(
+                          iconSize: 16,
+                          constraints: const BoxConstraints(),
+                          padding: const EdgeInsets.all(4),
+                          icon: Icon(Icons.refresh_outlined, color: ShardColors.textMuted(isDark)),
+                          tooltip: 'Regenerate',
+                          onPressed: isTyping
+                              ? null
+                              : () => widget.provider.regenerateModelReply(
+                                    widget.responseGroup,
+                                    reply.sender,
+                                    widget.promptText,
+                                  ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  Text(
+                    'FREE ENGINE',
+                    style: GoogleFonts.inter(
+                      fontSize: 8,
+                      fontWeight: FontWeight.bold,
+                      color: ShardColors.textMuted(isDark).withOpacity(0.4),
+                    ),
+                  ),
+                ],
+              ),
+            ],
           ),
         ),
       ),
     );
   }
 }
-
-// ─────────────────────────────────────────────────────────────────────────────
 
 class _TypingDot extends StatefulWidget {
   final Color color;
@@ -588,8 +591,6 @@ class _TypingDotState extends State<_TypingDot> with SingleTickerProviderStateMi
     );
   }
 }
-
-// ─────────────────────────────────────────────────────────────────────────────
 
 class ShimmerLoadingPanel extends StatefulWidget {
   final Color modelColor;
@@ -636,9 +637,10 @@ class _ShimmerLoadingPanelState extends State<ShimmerLoadingPanel>
                 const SizedBox(width: 8),
                 Text(
                   'GENERATING RESPONSE...',
-                  style: ShardTextStyles.labelCaps(context).copyWith(
+                  style: GoogleFonts.inter(
                     color: widget.modelColor,
                     fontSize: 9,
+                    fontWeight: FontWeight.bold,
                   ),
                 ),
               ],
@@ -661,7 +663,7 @@ class _ShimmerLoadingPanelState extends State<ShimmerLoadingPanel>
       child: Container(
         height: 10,
         decoration: BoxDecoration(
-          color: ShardColors.outlineVariant.withOpacity(0.3),
+          color: widget.modelColor.withOpacity(0.15),
           borderRadius: BorderRadius.circular(6),
         ),
       ),

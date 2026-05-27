@@ -2,100 +2,103 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 class ShardColors {
-  static const Color background = Color(0xFF07080B); // Obsidian Black
-  static const Color surface = Color(0xFF0F1015); // Cool Slate Charcoal
-  static const Color surfaceDim = Color(0xFF0D0D12);
-  static const Color surfaceContainer = Color(0xFF16171E);
-  static const Color surfaceContainerLow = Color(0xFF121319);
-  static const Color surfaceContainerHigh = Color(0xFF1F202B);
-  static const Color surfaceContainerHighest = Color(0xFF2B2C3B);
+  // Dynamic brand accents matching the Antigravity Charcoal & warm gold theme
+  static Color accent(bool isDark) => 
+      isDark ? const Color(0xFFFBBF24) : const Color(0xFFD97706); // Warm Amber Gold
+      
+  static Color accentPlus(bool isDark) => 
+      isDark ? const Color(0xFFF59E0B) : const Color(0xFFB45309); // Accent Highlights
+
+  // Dynamic Theme Selectors based on Antigravity/Charcoal Theme
+  static Color background(bool isDark) => 
+      isDark ? const Color(0xFF121214) : const Color(0xFFFFFFFF);
+      
+  static Color sidebarBackground(bool isDark) => 
+      isDark ? const Color(0xFF0A0A0C) : const Color(0xFFF4F4F5);
+
+  static Color text(bool isDark) => 
+      isDark ? const Color(0xFFFFFFFF) : const Color(0xFF09090B);
+
+  static Color textMuted(bool isDark) => 
+      isDark ? const Color(0xFFA1A1AA) : const Color(0xFF52525B);
+
+  static Color border(bool isDark) => 
+      isDark ? const Color(0xFF27272A) : const Color(0xFFD4D4D8);
+
+  static Color inputBackground(bool isDark) => 
+      isDark ? const Color(0xFF1E1E22) : const Color(0xFFFFFFFF);
+
+  static Color cardBackground(bool isDark) => 
+      isDark ? const Color(0xFF18181B) : const Color(0xFFF4F4F5);
+
+  static Color buttonSelected(bool isDark) => 
+      isDark ? const Color(0xFF27272A) : const Color(0xFFE4E4E7);
+
+  static Color primary = const Color(0xFFFFFFFF);
+  static const Color secondary = Color(0xFF94A3B8);
+  static const Color tertiary = Color(0xFF475569);
   
-  static const Color primary = Color(0xFFF8FAFC); // Pure Titanium White
-  static const Color secondary = Color(0xFF94A3B8); // Silver Cool Slate
-  static const Color tertiary = Color(0xFF475569); // Muted Steel
-  
-  static const Color primaryContainer = Color(0xFF1E293B);
-  static const Color onPrimary = Color(0xFF090A0F); // High-contrast Pitch Black
-  static const Color onPrimaryContainer = Color(0xFFF1F5F9);
-  static const Color onSecondary = Color(0xFF090A0F);
-  
-  static const Color accent = Color(0xFF4FE0B6); // Sleek Cybernetic Mint/Cyan Accent
-  
-  static const Color error = Color(0xFFFDA4AF); // Rose Muted Red
+  static const Color error = Color(0xFFFDA4AF);
   static const Color errorContainer = Color(0xFF4C0519);
   static const Color onError = Color(0xFF881337);
-  
-  static const Color mutedSlate = Color(0xFF64748B);
-  static const Color onSurface = Color(0xFFF1F5F9); // Light Grayish White
-  static const Color onSurfaceVariant = Color(0xFF94A3B8); // Cool Slate
-  static const Color outline = Color(0xFF334155); // Slate gray outline
-  static const Color outlineVariant = Color(0xFF1E293B);
-  
-  // Custom Glass Specs
-  static Color obsidianGlass = const Color(0xFF090A0F).withOpacity(0.7);
+
+  // Custom Glass overlay specs
+  static Color obsidianGlass = const Color(0xFF0A0A0C).withOpacity(0.85);
   static Color frostBorder = const Color(0xFFFFFFFF).withOpacity(0.06);
-  static Color userSurface = const Color(0xFFFFFFFF).withOpacity(0.08);
-  static Color inputOverlay = const Color(0xFF090A0F).withOpacity(0.9);
+  static Color userSurface = const Color(0xFFFFFFFF).withOpacity(0.05);
+  static Color inputOverlay = const Color(0xFF121214).withOpacity(0.9);
 }
 
 class ShardTextStyles {
-  static TextStyle displayLg(BuildContext context) => GoogleFonts.spaceGrotesk(
-        fontSize: 48,
+  static TextStyle displayLg(BuildContext context) => GoogleFonts.inter(
+        fontSize: 40,
         fontWeight: FontWeight.bold,
         height: 1.1,
-        letterSpacing: -2.0,
-        color: ShardColors.onSurface,
+        letterSpacing: -1.5,
       );
 
-  static TextStyle headlineLg(BuildContext context) => GoogleFonts.spaceGrotesk(
-        fontSize: 32,
+  static TextStyle headlineLg(BuildContext context) => GoogleFonts.inter(
+        fontSize: 30,
         fontWeight: FontWeight.bold,
         height: 1.2,
-        letterSpacing: -0.6,
-        color: ShardColors.onSurface,
+        letterSpacing: -0.5,
       );
 
-  static TextStyle headlineLgMobile(BuildContext context) => GoogleFonts.spaceGrotesk(
-        fontSize: 24,
+  static TextStyle headlineLgMobile(BuildContext context) => GoogleFonts.inter(
+        fontSize: 22,
         fontWeight: FontWeight.bold,
         height: 1.2,
-        color: ShardColors.onSurface,
       );
 
-  static TextStyle headlineMd(BuildContext context) => GoogleFonts.spaceGrotesk(
-        fontSize: 16,
+  static TextStyle headlineMd(BuildContext context) => GoogleFonts.inter(
+        fontSize: 15,
         fontWeight: FontWeight.w600,
         height: 1.4,
-        color: ShardColors.onSurface,
       );
 
-  static TextStyle bodyLg(BuildContext context) => GoogleFonts.outfit(
-        fontSize: 16,
-        fontWeight: FontWeight.w300,
+  static TextStyle bodyLg(BuildContext context) => GoogleFonts.inter(
+        fontSize: 15,
+        fontWeight: FontWeight.w400,
         height: 1.5,
-        color: ShardColors.onSurface,
       );
 
-  static TextStyle bodySm(BuildContext context) => GoogleFonts.outfit(
+  static TextStyle bodySm(BuildContext context) => GoogleFonts.inter(
         fontSize: 13,
         fontWeight: FontWeight.w400,
         height: 1.4,
-        letterSpacing: 0.6,
-        color: ShardColors.onSurfaceVariant,
+        letterSpacing: 0.2,
       );
 
-  static TextStyle labelCaps(BuildContext context) => GoogleFonts.outfit(
-        fontSize: 12,
+  static TextStyle labelCaps(BuildContext context) => GoogleFonts.inter(
+        fontSize: 11,
+        fontWeight: FontWeight.bold,
+        height: 1.0,
+        letterSpacing: 1.0,
+      );
+
+  static TextStyle button(BuildContext context) => GoogleFonts.inter(
+        fontSize: 14,
         fontWeight: FontWeight.w600,
         height: 1.0,
-        letterSpacing: 1.2,
-        color: ShardColors.mutedSlate,
-      );
-
-  static TextStyle button(BuildContext context) => GoogleFonts.spaceGrotesk(
-        fontSize: 15,
-        fontWeight: FontWeight.w500,
-        height: 1.0,
-        color: ShardColors.onSurface,
       );
 }

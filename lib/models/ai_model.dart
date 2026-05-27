@@ -9,6 +9,9 @@ class AIModel {
   final Color color;
   final String costInfo;
   final bool hasThinking; // Triggers modern thinking visualization
+  final bool supportsImage;
+  final bool supportsVideo;
+  final bool supportsDoc;
 
   const AIModel({
     required this.id,
@@ -19,6 +22,9 @@ class AIModel {
     required this.color,
     required this.costInfo,
     this.hasThinking = false,
+    this.supportsImage = false,
+    this.supportsVideo = false,
+    this.supportsDoc = false,
   });
 
   static const List<AIModel> availableModels = [
@@ -48,6 +54,9 @@ class AIModel {
       icon: Icons.air,
       color: Color(0xFFE2E8F0),
       costInfo: 'FREE',
+      supportsImage: true,
+      supportsVideo: true,
+      supportsDoc: true,
     ),
     AIModel(
       id: 'openai/gpt-oss-120b:free',
@@ -93,6 +102,7 @@ class AIModel {
       icon: Icons.album_outlined,
       color: Color(0xFFCBD5E1),
       costInfo: 'FREE',
+      supportsDoc: true,
     ),
     AIModel(
       id: 'poolside/laguna-xs.2:free',
@@ -121,6 +131,8 @@ class AIModel {
       icon: Icons.image_outlined,
       color: Color(0xFF4FE0B6),
       costInfo: 'FREE',
+      supportsImage: true,
+      supportsVideo: true,
     ),
     AIModel(
       id: 'nvidia/nemotron-nano-9b-v2:free',
@@ -166,6 +178,7 @@ class AIModel {
       icon: Icons.fingerprint,
       color: Color(0xFF4FE0B6),
       costInfo: 'FREE',
+      supportsImage: true,
     ),
     AIModel(
       id: 'qwen/qwen3-coder:free',
@@ -221,6 +234,7 @@ class AIModel {
       icon: Icons.document_scanner_outlined,
       color: Color(0xFFCBD5E1),
       costInfo: 'FREE',
+      supportsImage: true,
     ),
     AIModel(
       id: 'nousresearch/hermes-3-llama-3.1-405b:free',

@@ -1,11 +1,11 @@
+import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../theme/shard_style.dart';
 import '../providers/chat_provider.dart';
 import 'auth_screen.dart';
+import 'chat_screen.dart';
 
-/// Full-screen premium onboarding / landing screen.
-/// Shows once. After login the user is routed to ChatScreen.
 class SplashScreen extends StatefulWidget {
   final ChatProvider provider;
   const SplashScreen({Key? key, required this.provider}) : super(key: key);
@@ -14,226 +14,282 @@ class SplashScreen extends StatefulWidget {
   State<SplashScreen> createState() => _SplashScreenState();
 }
 
-class _SplashScreenState extends State<SplashScreen> with TickerProviderStateMixin {
-  late final AnimationController _fadeCtrl;
-  late final AnimationController _slideCtrl;
-  late final Animation<double> _fade;
-  late final Animation<Offset> _slide;
+class _SplashScreenState extends State<SplashScreen>
+    with TickerProviderStateMixin {
+  late final AnimationController _entranceCtrl;
+  late final Animation<double> _entranceFade;
+  late final Animation<Offset> _entranceSlide;
 
-  int _featureIndex = 0;
+  int _pageIndex = 0;
 
-  final List<_FeatureSlide> _features = const [
-    _FeatureSlide(
-      icon: Icons.bolt,
-      headline: 'Multiple AI\nModels at Once',
-      sub: 'Ask your question once. Get answers from Gemini, GPT, Nemotron and more — simultaneously.',
+  final List<_OnboardPage> _pages = const [
+    _OnboardPage(
+      tag: 'SHARD COGNITIVE JURY',
+      headline: 'Multiple Perspectives\nin Real-time',
+      subtext:
+          'Shard queries multiple AI engines simultaneously — delivering a structured, side-by-side jury of insights concurrently.',
     ),
-    _FeatureSlide(
-      icon: Icons.compare_arrows,
-      headline: 'Compare &\nChoose the Best',
-      sub: 'Side-by-side jury view lets you see which model gives the most accurate response.',
+    _OnboardPage(
+      tag: 'PREMIUM CHATGPT INTERFACE',
+      headline: 'Minimalist Tech\nRedefined',
+      subtext:
+          'Experience state-of-the-art dual light/dark modes, chronological grouped sidebar conversation history, and zero-friction typing.',
     ),
-    _FeatureSlide(
-      icon: Icons.lock_outline,
-      headline: 'Your Keys,\nYour Control',
-      sub: 'Use your own OpenRouter API key. Nothing is stored on our servers.',
+    _OnboardPage(
+      tag: '100% LOCAL ENCRYPTION',
+      headline: 'Private, Secure\n& Anonymous',
+      subtext:
+          'Your OpenRouter API credentials remain locally encrypted on your device. Zero telemetry, zero external tracking.',
     ),
   ];
 
   @override
   void initState() {
     super.initState();
-    _fadeCtrl = AnimationController(vsync: this, duration: const Duration(milliseconds: 900))
+
+    _entranceCtrl = AnimationController(
+        vsync: this, duration: const Duration(milliseconds: 800))
       ..forward();
-    _slideCtrl = AnimationController(vsync: this, duration: const Duration(milliseconds: 700))
-      ..forward();
-    _fade = CurvedAnimation(parent: _fadeCtrl, curve: Curves.easeOut);
-    _slide = Tween<Offset>(begin: const Offset(0, 0.12), end: Offset.zero).animate(
-      CurvedAnimation(parent: _slideCtrl, curve: Curves.easeOutCubic),
-    );
+    _entranceFade = CurvedAnimation(parent: _entranceCtrl, curve: Curves.easeOut);
+    _entranceSlide = Tween<Offset>(
+            begin: const Offset(0, 0.05), end: Offset.zero)
+        .animate(CurvedAnimation(parent: _entranceCtrl, curve: Curves.easeOutCubic));
   }
 
   @override
   void dispose() {
-    _fadeCtrl.dispose();
-    _slideCtrl.dispose();
+    _entranceCtrl.dispose();
     super.dispose();
   }
 
   void _goToAuth() {
-    Navigator.of(context).pushReplacement(
-      PageRouteBuilder(
-        pageBuilder: (_, __, ___) => AuthScreen(provider: widget.provider),
-        transitionsBuilder: (_, anim, __, child) =>
-            FadeTransition(opacity: anim, child: child),
-        transitionDuration: const Duration(milliseconds: 500),
-      ),
-    );
+    Navigator.of(context).pushReplacement(PageRouteBuilder(
+      pageBuilder: (_, __, ___) => AuthScreen(provider: widget.provider),
+      transitionsBuilder: (_, anim, __, child) =>
+          FadeTransition(opacity: anim, child: child),
+      transitionDuration: const Duration(milliseconds: 300),
+    ));
+  }
+
+  Future<void> _continueAsGuest() async {
+    await widget.provider.loginAsGuest();
+    if (!mounted) return;
+    if (widget.provider.isOnboarded) {
+      Navigator.of(context).pushAndRemoveUntil(
+        MaterialPageRoute(builder: (_) => ChatScreen(provider: widget.provider)),
+        (_) => false,
+      );
+    } else {
+      Navigator.of(context).pushReplacement(MaterialPageRoute(
+        builder: (_) =>
+            AuthScreen(provider: widget.provider, initialStep: 1),
+      ));
+    }
   }
 
   @override
   Widget build(BuildContext context) {
+    final isDark = widget.provider.isDarkMode;
     final size = MediaQuery.of(context).size;
 
     return Scaffold(
-      backgroundColor: ShardColors.background,
-      body: Stack(
-        children: [
-          // Gradient background
-          Container(
-            decoration: const BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                colors: [
-                  Color(0xFF0A0C1B),
-                  Color(0xFF07080B),
-                ],
-              ),
-            ),
-          ),
-
-          // Subtle top-center indigo bloom
-          Positioned(
-            top: -100,
-            left: size.width * 0.5 - 200,
-            child: Container(
-              width: 400,
-              height: 400,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                gradient: RadialGradient(
-                  colors: [
-                    const Color(0xFF2D3A8C).withOpacity(0.25),
-                    Colors.transparent,
-                  ],
-                ),
-              ),
-            ),
-          ),
-
-          // Main content
-          SafeArea(
-            child: FadeTransition(
-              opacity: _fade,
-              child: SlideTransition(
-                position: _slide,
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 28.0),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.center,
-                    children: [
-                      const SizedBox(height: 52),
-
-                      // Logo + wordmark
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Container(
-                            width: 36,
-                            height: 36,
-                            decoration: BoxDecoration(
-                              shape: BoxShape.circle,
-                              gradient: LinearGradient(
-                                colors: [ShardColors.accent, const Color(0xFF3B82F6)],
-                                begin: Alignment.topLeft,
-                                end: Alignment.bottomRight,
-                              ),
-                            ),
-                            child: const Icon(Icons.auto_awesome, color: Colors.black, size: 18),
-                          ),
-                          const SizedBox(width: 12),
-                          Text(
-                            'Shard AI',
-                            style: GoogleFonts.spaceGrotesk(
-                              fontSize: 26,
-                              fontWeight: FontWeight.bold,
-                              color: ShardColors.primary,
-                              letterSpacing: -0.6,
-                            ),
-                          ),
-                        ],
+      backgroundColor: ShardColors.background(isDark),
+      body: FadeTransition(
+        opacity: _entranceFade,
+        child: SlideTransition(
+          position: _entranceSlide,
+          child: SafeArea(
+            child: Column(
+              children: [
+                const SizedBox(height: 36),
+                
+                // Centered Minimalist brand logo (Figma matching)
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Container(
+                      width: 44,
+                      height: 44,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: isDark ? const Color(0xFF202123) : const Color(0xFFF7F7F8),
+                        border: Border.all(color: ShardColors.border(isDark)),
                       ),
-
-                      const Spacer(),
-
-                      // Feature cards carousel
-                      SizedBox(
-                        height: size.height * 0.38,
-                        child: PageView.builder(
-                          onPageChanged: (i) => setState(() => _featureIndex = i),
-                          itemCount: _features.length,
-                          itemBuilder: (_, i) => _FeatureCard(feature: _features[i]),
+                      alignment: Alignment.center,
+                      child: ClipOval(
+                        child: Image.asset(
+                          'assets/images/shard_logo.png',
+                          width: 44,
+                          height: 44,
+                          fit: BoxFit.cover,
+                          errorBuilder: (context, error, stackTrace) => Icon(
+                            Icons.auto_awesome_rounded,
+                            color: ShardColors.accentPlus(isDark),
+                            size: 22,
+                          ),
                         ),
                       ),
-
-                      const SizedBox(height: 20),
-
-                      // Page dots
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: List.generate(_features.length, (i) {
-                          return AnimatedContainer(
-                            duration: const Duration(milliseconds: 300),
-                            margin: const EdgeInsets.symmetric(horizontal: 4),
-                            width: _featureIndex == i ? 20 : 6,
-                            height: 6,
-                            decoration: BoxDecoration(
-                              borderRadius: BorderRadius.circular(3),
-                              color: _featureIndex == i
-                                  ? ShardColors.primary
-                                  : ShardColors.mutedSlate.withOpacity(0.4),
-                            ),
-                          );
-                        }),
+                    ),
+                    const SizedBox(width: 12),
+                    Text(
+                      'Shard',
+                      style: GoogleFonts.inter(
+                        fontSize: 32,
+                        fontWeight: FontWeight.bold,
+                        color: ShardColors.text(isDark),
+                        letterSpacing: -0.8,
                       ),
+                    ),
+                  ],
+                ),
 
-                      const Spacer(),
+                const Spacer(),
 
-                      // CTA buttons
-                      _PillButton(
+                // Swipeable Carousel PageView
+                SizedBox(
+                  height: size.height * 0.38,
+                  child: PageView.builder(
+                    onPageChanged: (i) => setState(() => _pageIndex = i),
+                    itemCount: _pages.length,
+                    itemBuilder: (_, i) => _OnboardPageView(page: _pages[i], isDark: isDark),
+                  ),
+                ),
+
+                // Indicator dots
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: List.generate(_pages.length, (i) {
+                    return AnimatedContainer(
+                      duration: const Duration(milliseconds: 200),
+                      margin: const EdgeInsets.symmetric(horizontal: 4),
+                      width: _pageIndex == i ? 18 : 6,
+                      height: 6,
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(3),
+                        color: _pageIndex == i
+                            ? ShardColors.text(isDark)
+                            : ShardColors.text(isDark).withOpacity(0.15),
+                      ),
+                    );
+                  }),
+                ),
+
+                const Spacer(),
+
+                // Clean figma onboarding buttons
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(28, 0, 28, 24),
+                  child: Column(
+                    children: [
+                      _ChatGPTOnboardButton(
                         label: 'Continue with Email',
-                        icon: Icons.email_outlined,
+                        icon: Icons.mail_outline_rounded,
                         isPrimary: true,
+                        isDark: isDark,
                         onTap: _goToAuth,
                       ),
                       const SizedBox(height: 12),
-                      _PillButton(
+                      _ChatGPTOnboardButton(
                         label: 'Continue as Guest',
-                        icon: Icons.person_outline,
+                        icon: Icons.person_outline_rounded,
                         isPrimary: false,
-                        onTap: () async {
-                          await widget.provider.loginAsGuest();
-                          if (mounted) {
-                            if (widget.provider.isOnboarded) {
-                              Navigator.of(context).pushReplacementNamed('/chat');
-                            } else {
-                              Navigator.of(context).pushReplacement(
-                                MaterialPageRoute(
-                                  builder: (_) => AuthScreen(
-                                    provider: widget.provider,
-                                    initialStep: 1,
-                                  ),
-                                ),
-                              );
-                            }
-                          }
-                        },
+                        isDark: isDark,
+                        onTap: _continueAsGuest,
                       ),
-
-                      const SizedBox(height: 28),
+                      const SizedBox(height: 24),
                       Text(
-                        'By continuing you agree to our Terms of Service',
-                        textAlign: TextAlign.center,
-                        style: GoogleFonts.outfit(
-                          fontSize: 11,
-                          color: ShardColors.mutedSlate.withOpacity(0.5),
+                        'SECURED SANDBOX COGNITIVE PLATFORM',
+                        style: GoogleFonts.inter(
+                          fontSize: 9,
+                          fontWeight: FontWeight.bold,
+                          letterSpacing: 1.2,
+                          color: ShardColors.textMuted(isDark).withOpacity(0.4),
                         ),
                       ),
-                      const SizedBox(height: 16),
+                      const SizedBox(height: 8),
                     ],
                   ),
                 ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _OnboardPage {
+  final String tag;
+  final String headline;
+  final String subtext;
+  const _OnboardPage({
+    required this.tag,
+    required this.headline,
+    required this.subtext,
+  });
+}
+
+class _OnboardPageView extends StatelessWidget {
+  final _OnboardPage page;
+  final bool isDark;
+  const _OnboardPageView({required this.page, required this.isDark});
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 28.0),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          // clean tagline
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(20),
+              color: isDark ? const Color(0xFF2E3033) : const Color(0xFFF7F7F8),
+              border: Border.all(color: ShardColors.border(isDark)),
+            ),
+            child: Text(
+              page.tag,
+              style: GoogleFonts.inter(
+                fontSize: 9.5,
+                fontWeight: FontWeight.bold,
+                color: ShardColors.text(isDark),
+                letterSpacing: 0.5,
+              ),
+            ),
+          ),
+          const SizedBox(height: 12),
+
+          // Headline
+          Text(
+            page.headline,
+            style: GoogleFonts.inter(
+              fontSize: 32,
+              fontWeight: FontWeight.bold,
+              color: ShardColors.text(isDark),
+              height: 1.1,
+              letterSpacing: -0.6,
+            ),
+          ),
+          const SizedBox(height: 12),
+
+          // Subtext card
+          Container(
+            padding: const EdgeInsets.all(16),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(12),
+              color: ShardColors.cardBackground(isDark),
+              border: Border.all(color: ShardColors.border(isDark)),
+            ),
+            child: Text(
+              page.subtext,
+              style: GoogleFonts.inter(
+                fontSize: 14,
+                color: ShardColors.text(isDark).withOpacity(0.7),
+                height: 1.45,
               ),
             ),
           ),
@@ -243,111 +299,66 @@ class _SplashScreenState extends State<SplashScreen> with TickerProviderStateMix
   }
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
-
-class _FeatureSlide {
-  final IconData icon;
-  final String headline;
-  final String sub;
-  const _FeatureSlide({required this.icon, required this.headline, required this.sub});
-}
-
-class _FeatureCard extends StatelessWidget {
-  final _FeatureSlide feature;
-  const _FeatureCard({required this.feature});
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 4.0),
-      child: Container(
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(24),
-          color: const Color(0xFF0F1015),
-          border: Border.all(color: ShardColors.frostBorder),
-        ),
-        padding: const EdgeInsets.all(28),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Container(
-              width: 52,
-              height: 52,
-              decoration: BoxDecoration(
-                color: ShardColors.surfaceContainerHigh,
-                borderRadius: BorderRadius.circular(14),
-                border: Border.all(color: ShardColors.frostBorder),
-              ),
-              child: Icon(feature.icon, color: ShardColors.accent, size: 24),
-            ),
-            const Spacer(),
-            Text(
-              feature.headline,
-              style: GoogleFonts.spaceGrotesk(
-                fontSize: 28,
-                fontWeight: FontWeight.bold,
-                color: ShardColors.primary,
-                height: 1.15,
-                letterSpacing: -0.5,
-              ),
-            ),
-            const SizedBox(height: 12),
-            Text(
-              feature.sub,
-              style: GoogleFonts.outfit(
-                fontSize: 14,
-                color: ShardColors.onSurfaceVariant,
-                height: 1.5,
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _PillButton extends StatelessWidget {
+class _ChatGPTOnboardButton extends StatefulWidget {
   final String label;
   final IconData icon;
   final bool isPrimary;
+  final bool isDark;
   final VoidCallback onTap;
-  const _PillButton({
+
+  const _ChatGPTOnboardButton({
     required this.label,
     required this.icon,
     required this.isPrimary,
+    required this.isDark,
     required this.onTap,
   });
 
   @override
+  State<_ChatGPTOnboardButton> createState() => _ChatGPTOnboardButtonState();
+}
+
+class _ChatGPTOnboardButtonState extends State<_ChatGPTOnboardButton> {
+  bool _pressed = false;
+
+  @override
   Widget build(BuildContext context) {
-    return SizedBox(
-      width: double.infinity,
-      child: GestureDetector(
-        onTap: onTap,
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 150),
-          height: 56,
+    final bg = widget.isPrimary
+        ? ShardColors.text(widget.isDark)
+        : ShardColors.cardBackground(widget.isDark);
+    final fg = widget.isPrimary
+        ? ShardColors.background(widget.isDark)
+        : ShardColors.text(widget.isDark);
+
+    return GestureDetector(
+      onTapDown: (_) => setState(() => _pressed = true),
+      onTapUp: (_) {
+        setState(() => _pressed = false);
+        widget.onTap();
+      },
+      onTapCancel: () => setState(() => _pressed = false),
+      child: AnimatedScale(
+        scale: _pressed ? 0.97 : 1.0,
+        duration: const Duration(milliseconds: 100),
+        child: Container(
+          height: 52,
+          width: double.infinity,
           decoration: BoxDecoration(
-            color: isPrimary ? ShardColors.primary : const Color(0xFF1A1B22),
-            borderRadius: BorderRadius.circular(28),
-            border: isPrimary ? null : Border.all(color: ShardColors.frostBorder),
+            borderRadius: BorderRadius.circular(8),
+            color: bg,
+            border: widget.isPrimary ? null : Border.all(color: ShardColors.border(widget.isDark)),
           ),
           child: Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Icon(
-                icon,
-                size: 18,
-                color: isPrimary ? ShardColors.onPrimary : ShardColors.onSurface,
-              ),
+              Icon(widget.icon, size: 18, color: fg),
               const SizedBox(width: 10),
               Text(
-                label,
-                style: GoogleFonts.spaceGrotesk(
-                  fontSize: 15,
+                widget.label,
+                style: GoogleFonts.inter(
+                  fontSize: 14.5,
                   fontWeight: FontWeight.w600,
-                  color: isPrimary ? ShardColors.onPrimary : ShardColors.onSurface,
+                  color: fg,
                 ),
               ),
             ],

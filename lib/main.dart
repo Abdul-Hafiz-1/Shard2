@@ -17,7 +17,7 @@ void main() {
   SystemChrome.setSystemUIOverlayStyle(const SystemUiOverlayStyle(
     statusBarColor: Colors.transparent,
     statusBarIconBrightness: Brightness.light,
-    systemNavigationBarColor: ShardColors.background,
+    systemNavigationBarColor: Color(0xFF202123),
     systemNavigationBarIconBrightness: Brightness.light,
   ));
 
@@ -44,6 +44,9 @@ class _ShardAppState extends State<ShardApp> {
 
   Future<void> _initProvider() async {
     await _chatProvider.init();
+    _chatProvider.addListener(() {
+      if (mounted) setState(() {});
+    });
     if (mounted) {
       setState(() {
         _initialized = true;
@@ -53,18 +56,19 @@ class _ShardAppState extends State<ShardApp> {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = _chatProvider.isDarkMode;
     if (!_initialized) {
       return MaterialApp(
         debugShowCheckedModeBanner: false,
         themeMode: ThemeMode.dark,
         darkTheme: ThemeData(
           brightness: Brightness.dark,
-          scaffoldBackgroundColor: ShardColors.background,
+          scaffoldBackgroundColor: const Color(0xFF121214),
         ),
-        home: const Scaffold(
-          backgroundColor: ShardColors.background,
+        home: Scaffold(
+          backgroundColor: const Color(0xFF121214),
           body: Center(
-            child: CircularProgressIndicator(color: ShardColors.primary),
+            child: CircularProgressIndicator(color: ShardColors.accentPlus(true)),
           ),
         ),
       );
@@ -83,18 +87,34 @@ class _ShardAppState extends State<ShardApp> {
     }
 
     return MaterialApp(
-      title: 'Shard AI',
+      title: 'Shard',
       debugShowCheckedModeBanner: false,
-      themeMode: ThemeMode.dark,
+      themeMode: isDark ? ThemeMode.dark : ThemeMode.light,
+      theme: ThemeData(
+        brightness: Brightness.light,
+        scaffoldBackgroundColor: ShardColors.background(false),
+        primaryColor: ShardColors.accentPlus(false),
+        hintColor: ShardColors.textMuted(false),
+        colorScheme: ColorScheme.light(
+          primary: ShardColors.accentPlus(false),
+          secondary: ShardColors.accentPlus(false),
+          surface: ShardColors.background(false),
+          error: ShardColors.error,
+        ),
+        dividerTheme: const DividerThemeData(
+          color: Colors.transparent,
+          space: 0,
+        ),
+      ),
       darkTheme: ThemeData(
         brightness: Brightness.dark,
-        scaffoldBackgroundColor: ShardColors.background,
-        primaryColor: ShardColors.primary,
-        hintColor: ShardColors.secondary,
-        colorScheme: const ColorScheme.dark(
-          primary: ShardColors.primary,
-          secondary: ShardColors.secondary,
-          surface: ShardColors.surface,
+        scaffoldBackgroundColor: ShardColors.background(true),
+        primaryColor: ShardColors.accentPlus(true),
+        hintColor: ShardColors.textMuted(true),
+        colorScheme: ColorScheme.dark(
+          primary: ShardColors.accentPlus(true),
+          secondary: ShardColors.accentPlus(true),
+          surface: const Color(0xFF121214),
           error: ShardColors.error,
         ),
         dividerTheme: const DividerThemeData(
