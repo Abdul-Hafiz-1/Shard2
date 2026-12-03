@@ -1,4 +1,3 @@
-import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../theme/shard_style.dart';
@@ -130,7 +129,7 @@ class _AuthScreenState extends State<AuthScreen>
   Widget build(BuildContext context) {
     final isDark = widget.provider.isDarkMode;
     return Scaffold(
-      backgroundColor: ShardColors.background(isDark),
+      backgroundColor: ShardColors.chassis(isDark),
       body: SafeArea(
         child: FadeTransition(
           opacity: _stepFade,

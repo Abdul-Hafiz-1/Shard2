@@ -1,12 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Modify this file to customize your launch splash screen -->
+<!-- Shard branded splash screen - dark background with centered logo (API 21+) -->
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
-    <item android:drawable="?android:colorBackground" />
+    <!-- Dark background matching the OpenCode #080808 deep chassis (API 21+) -->
+    <item>
+        <color android:color="#080808"/>
+    </item>
 
-    <!-- You can insert your own image assets here -->
-    <!-- <item>
+    <!-- Centered Shard logo - scales to ~40% of screen width -->
+    <item
+        android:gravity="center"
+        android:width="240dp"
+        android:height="240dp">
         <bitmap
-            android:gravity="center"
-            android:src="@mipmap/launch_image" />
-    </item> -->
+            android:gravity="fill"
+            android:src="@drawable/splash_logo"/>
+    </item>
 </layer-list>

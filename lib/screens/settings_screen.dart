@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../theme/shard_style.dart';
 import '../providers/chat_provider.dart';
-import 'splash_screen.dart';
 
 class SettingsScreen extends StatefulWidget {
   final ChatProvider provider;
 
-  const SettingsScreen({Key? key, required this.provider}) : super(key: key);
+  const SettingsScreen({super.key, required this.provider});
 
   @override
   State<SettingsScreen> createState() => _SettingsScreenState();
@@ -17,6 +17,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
   bool _obscureKey = true;
   bool _hapticFeedback = true;
   bool _saveHistory = true;
+  bool _streamTokens = true;
+  double _temperature = 0.70;
+  double _maxTokens = 4096.0;
   late TextEditingController _keyController;
 
   final List<Map<String, dynamic>> _personas = [
@@ -59,174 +62,202 @@ class _SettingsScreenState extends State<SettingsScreen> {
     int activeIndex = widget.provider.avatarIndex;
     final isDark = widget.provider.isDarkMode;
 
-    showModalBottomSheet(
+    showDialog(
       context: context,
-      backgroundColor: Colors.transparent,
-      isScrollControlled: true,
       builder: (context) => StatefulBuilder(
-        builder: (context, setModalState) => Padding(
-          padding: EdgeInsets.only(
-            bottom: MediaQuery.of(context).viewInsets.bottom,
-          ),
-          child: Container(
-            decoration: BoxDecoration(
-              color: ShardColors.sidebarBackground(isDark),
-              borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
-              border: Border.all(color: ShardColors.border(isDark)),
-            ),
-            padding: const EdgeInsets.all(24.0),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Center(
-                  child: Container(
-                    width: 48,
-                    height: 5,
+        builder: (context, setModalState) => Center(
+          child: Material(
+            color: Colors.transparent,
+            child: Container(
+              width: 480,
+              padding: const EdgeInsets.all(22.0),
+              decoration: BoxDecoration(
+                color: ShardColors.layer01(isDark),
+                borderRadius: BorderRadius.circular(ShardDimensions.r10),
+                border: Border.all(color: ShardColors.borderSubtle(isDark)),
+                boxShadow: ShardShadows.floating(isDark),
+              ),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text(
+                        'Profile Customization',
+                        style: GoogleFonts.inter(
+                          color: ShardColors.text(isDark),
+                          fontSize: 15,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                      IconButton(
+                        iconSize: 18,
+                        constraints: const BoxConstraints(),
+                        padding: const EdgeInsets.all(4),
+                        icon: Icon(Icons.close_rounded, color: ShardColors.textMuted(isDark)),
+                        onPressed: () => Navigator.of(context).pop(),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    'Personalize your local identity across multi-model Jury sessions.',
+                    style: GoogleFonts.inter(
+                      fontSize: 12,
+                      color: ShardColors.textMuted(isDark),
+                    ),
+                  ),
+                  const SizedBox(height: 18),
+
+                  // Name Input
+                  Text(
+                    'DISPLAY NAME',
+                    style: GoogleFonts.ibmPlexMono(
+                      fontSize: 10,
+                      fontWeight: FontWeight.w600,
+                      color: isDark ? const Color(0xFFAEAEAE) : ShardColors.textMuted(isDark),
+                      letterSpacing: 0.6,
+                    ),
+                  ),
+                  const SizedBox(height: 6),
+                  Container(
+                    height: 38,
                     decoration: BoxDecoration(
-                      color: ShardColors.textMuted(isDark).withOpacity(0.3),
-                      borderRadius: BorderRadius.circular(10),
+                      color: ShardColors.layer02(isDark),
+                      borderRadius: BorderRadius.circular(ShardDimensions.r6),
+                      border: Border.all(color: ShardColors.borderSubtle(isDark)),
                     ),
-                  ),
-                ),
-                const SizedBox(height: 16),
-                Text(
-                  'Profile Customization',
-                  style: GoogleFonts.inter(
-                    color: ShardColors.text(isDark),
-                    fontSize: 18,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  'Establish your cybernetic identity credentials.',
-                  style: ShardTextStyles.bodySm(context).copyWith(
-                    color: ShardColors.textMuted(isDark),
-                  ),
-                ),
-                const SizedBox(height: 24),
-                
-                // Name Input
-                Text(
-                  'DISPLAY NAME',
-                  style: ShardTextStyles.labelCaps(context).copyWith(
-                    fontSize: 10,
-                    color: ShardColors.textMuted(isDark),
-                  ),
-                ),
-                const SizedBox(height: 8),
-                Container(
-                  height: 56,
-                  decoration: BoxDecoration(
-                    color: ShardColors.background(isDark),
-                    borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: ShardColors.border(isDark)),
-                  ),
-                  padding: const EdgeInsets.symmetric(horizontal: 16),
-                  child: TextField(
-                    controller: nameController,
-                    style: ShardTextStyles.bodyLg(context).copyWith(
-                      color: ShardColors.text(isDark),
-                    ),
-                    decoration: InputDecoration(
-                      border: InputBorder.none,
-                      hintText: 'Enter name...',
-                      hintStyle: GoogleFonts.inter(
-                        color: ShardColors.textMuted(isDark).withOpacity(0.4),
+                    padding: const EdgeInsets.symmetric(horizontal: 12),
+                    child: TextField(
+                      controller: nameController,
+                      style: GoogleFonts.inter(
+                        fontSize: 13,
+                        color: ShardColors.text(isDark),
+                      ),
+                      decoration: InputDecoration(
+                        border: InputBorder.none,
+                        isDense: true,
+                        contentPadding: const EdgeInsets.symmetric(vertical: 10),
+                        hintText: 'Enter name...',
+                        hintStyle: GoogleFonts.inter(
+                          fontSize: 13,
+                          color: ShardColors.textMuted(isDark),
+                        ),
                       ),
                     ),
                   ),
-                ),
-                const SizedBox(height: 24),
-                
-                // Personas Avatar Selection
-                Text(
-                  'SELECT DIGITAL PERSONA',
-                  style: ShardTextStyles.labelCaps(context).copyWith(
-                    fontSize: 10,
-                    color: ShardColors.textMuted(isDark),
+                  const SizedBox(height: 18),
+
+                  // Personas Avatar Selection
+                  Text(
+                    'SELECT PERSONA AVATAR',
+                    style: GoogleFonts.ibmPlexMono(
+                      fontSize: 10,
+                      fontWeight: FontWeight.w600,
+                      color: isDark ? const Color(0xFFAEAEAE) : ShardColors.textMuted(isDark),
+                      letterSpacing: 0.6,
+                    ),
                   ),
-                ),
-                const SizedBox(height: 12),
-                GridView.builder(
-                  shrinkWrap: true,
-                  physics: const NeverScrollableScrollPhysics(),
-                  gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                    crossAxisCount: 2,
-                    crossAxisSpacing: 12,
-                    mainAxisSpacing: 12,
-                    childAspectRatio: 2.2,
-                  ),
-                  itemCount: _personas.length,
-                  itemBuilder: (context, index) {
-                    final p = _personas[index];
-                    final isSel = activeIndex == index;
-                    return InkWell(
-                      onTap: () {
-                        setModalState(() {
-                          activeIndex = index;
-                        });
-                      },
-                      borderRadius: BorderRadius.circular(12),
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                        decoration: BoxDecoration(
-                          color: isSel ? p['color'].withOpacity(0.15) : ShardColors.cardBackground(isDark).withOpacity(0.4),
-                          borderRadius: BorderRadius.circular(12),
-                          border: Border.all(
-                            color: isSel ? p['color'] : ShardColors.border(isDark),
-                            width: 1.5,
+                  const SizedBox(height: 8),
+                  GridView.builder(
+                    shrinkWrap: true,
+                    physics: const NeverScrollableScrollPhysics(),
+                    gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                      crossAxisCount: 2,
+                      crossAxisSpacing: 8,
+                      mainAxisSpacing: 8,
+                      childAspectRatio: 2.8,
+                    ),
+                    itemCount: _personas.length,
+                    itemBuilder: (context, index) {
+                      final p = _personas[index];
+                      final isSel = activeIndex == index;
+                      return InkWell(
+                        onTap: () {
+                          setModalState(() {
+                            activeIndex = index;
+                          });
+                        },
+                        borderRadius: BorderRadius.circular(ShardDimensions.r6),
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                          decoration: BoxDecoration(
+                            color: isSel ? ShardColors.layer03(isDark) : ShardColors.layer02(isDark),
+                            borderRadius: BorderRadius.circular(ShardDimensions.r6),
+                            border: Border.all(
+                              color: isSel ? ShardColors.accentPlus(isDark) : ShardColors.borderSubtle(isDark),
+                              width: isSel ? 1.2 : 0.8,
+                            ),
                           ),
-                        ),
-                        child: Row(
-                          children: [
-                            Icon(p['icon'], color: isSel ? p['color'] : ShardColors.textMuted(isDark), size: 20),
-                            const SizedBox(width: 10),
-                            Expanded(
-                              child: Text(
-                                p['name'],
-                                style: GoogleFonts.inter(
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.bold,
-                                  color: isSel ? p['color'] : ShardColors.text(isDark),
+                          child: Row(
+                            children: [
+                              Icon(
+                                p['icon'],
+                                color: isSel ? ShardColors.accentPlus(isDark) : ShardColors.textMuted(isDark),
+                                size: 16,
+                              ),
+                              const SizedBox(width: 8),
+                              Expanded(
+                                child: Text(
+                                  p['name'],
+                                  style: GoogleFonts.inter(
+                                    fontSize: 11.5,
+                                    fontWeight: isSel ? FontWeight.w600 : FontWeight.w400,
+                                    color: isSel ? ShardColors.text(isDark) : ShardColors.textMuted(isDark),
+                                  ),
                                 ),
                               ),
-                            ),
-                          ],
+                            ],
+                          ),
+                        ),
+                      );
+                    },
+                  ),
+                  const SizedBox(height: 22),
+
+                  // Save button
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.end,
+                    children: [
+                      TextButton(
+                        onPressed: () => Navigator.of(context).pop(),
+                        child: Text(
+                          'Cancel',
+                          style: GoogleFonts.inter(color: ShardColors.textMuted(isDark), fontSize: 12),
                         ),
                       ),
-                    );
-                  },
-                ),
-                const SizedBox(height: 32),
-                
-                // Save button
-                InkWell(
-                  onTap: () {
-                    widget.provider.updateProfile(nameController.text, activeIndex);
-                    Navigator.of(context).pop();
-                    setState(() {});
-                  },
-                  borderRadius: BorderRadius.circular(12),
-                  child: Container(
-                    height: 56,
-                    width: double.infinity,
-                    decoration: BoxDecoration(
-                      color: ShardColors.text(isDark),
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    alignment: Alignment.center,
-                    child: Text(
-                      'APPLY CHANGES',
-                      style: ShardTextStyles.button(context).copyWith(
-                        color: ShardColors.background(isDark),
-                        fontWeight: FontWeight.bold,
+                      const SizedBox(width: 8),
+                      InkWell(
+                        onTap: () {
+                          widget.provider.updateProfile(nameController.text, activeIndex);
+                          Navigator.of(context).pop();
+                          setState(() {});
+                        },
+                        borderRadius: BorderRadius.circular(ShardDimensions.r6),
+                        child: Container(
+                          height: 32,
+                          padding: const EdgeInsets.symmetric(horizontal: 16),
+                          decoration: BoxDecoration(
+                            color: isDark ? ShardColors.grey50 : ShardColors.grey1200,
+                            borderRadius: BorderRadius.circular(ShardDimensions.r6),
+                          ),
+                          alignment: Alignment.center,
+                          child: Text(
+                            'Save Changes',
+                            style: GoogleFonts.inter(
+                              color: isDark ? ShardColors.grey1200 : ShardColors.grey50,
+                              fontWeight: FontWeight.w600,
+                              fontSize: 12,
+                            ),
+                          ),
+                        ),
                       ),
-                    ),
+                    ],
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ),
@@ -237,6 +268,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
   void _showPasswordEditor() {
     final currentController = TextEditingController();
     final newController = TextEditingController();
+    bool obscureCurrent = true;
+    bool obscureNew = true;
     bool isSaving = false;
     final isDark = widget.provider.isDarkMode;
 
@@ -244,14 +277,18 @@ class _SettingsScreenState extends State<SettingsScreen> {
       context: context,
       builder: (context) => StatefulBuilder(
         builder: (context, setDialogState) => AlertDialog(
-          backgroundColor: ShardColors.sidebarBackground(isDark),
+          backgroundColor: ShardColors.layer01(isDark),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(16),
-            side: BorderSide(color: ShardColors.border(isDark)),
+            borderRadius: BorderRadius.circular(ShardDimensions.r10),
+            side: BorderSide(color: ShardColors.borderSubtle(isDark)),
           ),
           title: Text(
-            'Change Account Password',
-            style: GoogleFonts.inter(color: ShardColors.text(isDark), fontWeight: FontWeight.bold, fontSize: 16),
+            'Change Sync Password',
+            style: GoogleFonts.inter(
+              color: ShardColors.text(isDark),
+              fontSize: 14.5,
+              fontWeight: FontWeight.w600,
+            ),
           ),
           content: Column(
             mainAxisSize: MainAxisSize.min,
@@ -259,49 +296,97 @@ class _SettingsScreenState extends State<SettingsScreen> {
             children: [
               Text(
                 'CURRENT PASSWORD',
-                style: ShardTextStyles.labelCaps(context).copyWith(
-                  fontSize: 9,
-                  color: ShardColors.textMuted(isDark),
+                style: GoogleFonts.ibmPlexMono(
+                  fontSize: 10,
+                  fontWeight: FontWeight.w600,
+                  color: isDark ? const Color(0xFFAEAEAE) : ShardColors.textMuted(isDark),
+                  letterSpacing: 0.6,
                 ),
               ),
               const SizedBox(height: 6),
               Container(
-                height: 48,
+                height: 38,
                 decoration: BoxDecoration(
-                  color: ShardColors.background(isDark),
-                  borderRadius: BorderRadius.circular(8),
-                  border: Border.all(color: ShardColors.border(isDark)),
+                  color: ShardColors.layer02(isDark),
+                  borderRadius: BorderRadius.circular(ShardDimensions.r6),
+                  border: Border.all(color: ShardColors.borderSubtle(isDark)),
                 ),
-                padding: const EdgeInsets.symmetric(horizontal: 12),
-                child: TextField(
-                  controller: currentController,
-                  obscureText: true,
-                  style: ShardTextStyles.bodyLg(context).copyWith(fontSize: 14, color: ShardColors.text(isDark)),
-                  decoration: const InputDecoration(border: InputBorder.none, hintText: 'Current password'),
+                padding: const EdgeInsets.symmetric(horizontal: 10),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: TextField(
+                        controller: currentController,
+                        obscureText: obscureCurrent,
+                        style: GoogleFonts.inter(fontSize: 13, color: ShardColors.text(isDark)),
+                        decoration: InputDecoration(
+                          border: InputBorder.none,
+                          hintText: 'Enter current password',
+                          hintStyle: GoogleFonts.inter(fontSize: 12, color: ShardColors.textMuted(isDark)),
+                          isDense: true,
+                          contentPadding: const EdgeInsets.symmetric(vertical: 10),
+                        ),
+                      ),
+                    ),
+                    IconButton(
+                      iconSize: 16,
+                      constraints: const BoxConstraints(),
+                      padding: const EdgeInsets.all(4),
+                      icon: Icon(
+                        obscureCurrent ? Icons.visibility_outlined : Icons.visibility_off_outlined,
+                        color: ShardColors.textMuted(isDark),
+                      ),
+                      onPressed: () => setDialogState(() => obscureCurrent = !obscureCurrent),
+                    ),
+                  ],
                 ),
               ),
-              const SizedBox(height: 16),
+              const SizedBox(height: 12),
               Text(
                 'NEW PASSWORD',
-                style: ShardTextStyles.labelCaps(context).copyWith(
-                  fontSize: 9,
-                  color: ShardColors.textMuted(isDark),
+                style: GoogleFonts.ibmPlexMono(
+                  fontSize: 10,
+                  fontWeight: FontWeight.w600,
+                  color: isDark ? const Color(0xFFAEAEAE) : ShardColors.textMuted(isDark),
+                  letterSpacing: 0.6,
                 ),
               ),
               const SizedBox(height: 6),
               Container(
-                height: 48,
+                height: 38,
                 decoration: BoxDecoration(
-                  color: ShardColors.background(isDark),
-                  borderRadius: BorderRadius.circular(8),
-                  border: Border.all(color: ShardColors.border(isDark)),
+                  color: ShardColors.layer02(isDark),
+                  borderRadius: BorderRadius.circular(ShardDimensions.r6),
+                  border: Border.all(color: ShardColors.borderSubtle(isDark)),
                 ),
-                padding: const EdgeInsets.symmetric(horizontal: 12),
-                child: TextField(
-                  controller: newController,
-                  obscureText: true,
-                  style: ShardTextStyles.bodyLg(context).copyWith(fontSize: 14, color: ShardColors.text(isDark)),
-                  decoration: const InputDecoration(border: InputBorder.none, hintText: 'New password'),
+                padding: const EdgeInsets.symmetric(horizontal: 10),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: TextField(
+                        controller: newController,
+                        obscureText: obscureNew,
+                        style: GoogleFonts.inter(fontSize: 13, color: ShardColors.text(isDark)),
+                        decoration: InputDecoration(
+                          border: InputBorder.none,
+                          hintText: 'Enter new password',
+                          hintStyle: GoogleFonts.inter(fontSize: 12, color: ShardColors.textMuted(isDark)),
+                          isDense: true,
+                          contentPadding: const EdgeInsets.symmetric(vertical: 10),
+                        ),
+                      ),
+                    ),
+                    IconButton(
+                      iconSize: 16,
+                      constraints: const BoxConstraints(),
+                      padding: const EdgeInsets.all(4),
+                      icon: Icon(
+                        obscureNew ? Icons.visibility_outlined : Icons.visibility_off_outlined,
+                        color: ShardColors.textMuted(isDark),
+                      ),
+                      onPressed: () => setDialogState(() => obscureNew = !obscureNew),
+                    ),
+                  ],
                 ),
               ),
             ],
@@ -309,33 +394,40 @@ class _SettingsScreenState extends State<SettingsScreen> {
           actions: [
             TextButton(
               onPressed: () => Navigator.of(context).pop(),
-              child: Text('CANCEL', style: ShardTextStyles.button(context).copyWith(color: ShardColors.textMuted(isDark))),
+              child: Text('Cancel', style: GoogleFonts.inter(color: ShardColors.textMuted(isDark), fontSize: 12)),
             ),
             TextButton(
               onPressed: isSaving ? null : () async {
                 final current = currentController.text;
                 final newPwd = newController.text.trim();
                 if (current.isEmpty || newPwd.isEmpty) return;
-                
+
+                final nav = Navigator.of(context);
+                final messenger = ScaffoldMessenger.of(context);
+
                 setDialogState(() => isSaving = true);
                 final success = await widget.provider.changePassword(current, newPwd);
                 setDialogState(() => isSaving = false);
-                
+
                 if (mounted) {
-                  Navigator.of(context).pop();
-                  ScaffoldMessenger.of(context).showSnackBar(
+                  nav.pop();
+                  messenger.showSnackBar(
                     SnackBar(
                       content: Text(
-                        success ? 'Password successfully changed and synced!' : 'Incorrect current password.',
+                        success ? 'Password successfully updated!' : 'Incorrect current password.',
                       ),
-                      backgroundColor: success ? Colors.green : Colors.redAccent,
+                      backgroundColor: success ? const Color(0xFF10B981) : const Color(0xFFEF4444),
                     ),
                   );
                 }
               },
               child: isSaving
-                  ? SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2, color: ShardColors.text(isDark)))
-                  : Text('SAVE', style: ShardTextStyles.button(context).copyWith(color: ShardColors.text(isDark))),
+                  ? SizedBox(
+                      width: 14,
+                      height: 14,
+                      child: CircularProgressIndicator(strokeWidth: 1.5, color: ShardColors.accentPlus(isDark)),
+                    )
+                  : Text('Save', style: GoogleFonts.inter(color: ShardColors.accentPlus(isDark), fontWeight: FontWeight.w600, fontSize: 12)),
             ),
           ],
         ),
@@ -347,131 +439,181 @@ class _SettingsScreenState extends State<SettingsScreen> {
     final Set<String> selectedJury = Set.from(widget.provider.selectedModelIds);
     final isDark = widget.provider.isDarkMode;
 
-    showModalBottomSheet(
+    showDialog(
       context: context,
-      backgroundColor: Colors.transparent,
-      isScrollControlled: true,
       builder: (context) => StatefulBuilder(
-        builder: (context, setModalState) => Container(
-          decoration: BoxDecoration(
-            color: ShardColors.sidebarBackground(isDark),
-            borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
-            border: Border.all(color: ShardColors.border(isDark)),
-          ),
-          padding: const EdgeInsets.all(24.0),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Center(
-                child: Container(
-                  width: 48,
-                  height: 5,
-                  decoration: BoxDecoration(
-                    color: ShardColors.textMuted(isDark).withOpacity(0.3),
-                    borderRadius: BorderRadius.circular(10),
-                  ),
-                ),
+        builder: (context, setModalState) => Center(
+          child: Material(
+            color: Colors.transparent,
+            child: Container(
+              width: 520,
+              padding: const EdgeInsets.all(22.0),
+              decoration: BoxDecoration(
+                color: ShardColors.layer01(isDark),
+                borderRadius: BorderRadius.circular(ShardDimensions.r10),
+                border: Border.all(color: ShardColors.borderSubtle(isDark)),
+                boxShadow: ShardShadows.floating(isDark),
               ),
-              const SizedBox(height: 16),
-              Text(
-                'Configure Default Jury',
-                style: GoogleFonts.inter(color: ShardColors.text(isDark), fontSize: 18, fontWeight: FontWeight.bold),
-              ),
-              const SizedBox(height: 4),
-              Text(
-                'Configure which active engines initialize your Jury sessions.',
-                style: ShardTextStyles.bodySm(context).copyWith(color: ShardColors.textMuted(isDark)),
-              ),
-              const SizedBox(height: 20),
-              
-              ConstrainedBox(
-                constraints: BoxConstraints(
-                  maxHeight: MediaQuery.of(context).size.height * 0.4,
-                ),
-                child: ListView.builder(
-                  shrinkWrap: true,
-                  physics: const BouncingScrollPhysics(),
-                  itemCount: widget.provider.availableModels.length,
-                  itemBuilder: (context, index) {
-                    final model = widget.provider.availableModels[index];
-                    final isSel = selectedJury.contains(model.id);
-                    
-                    return Card(
-                      color: isSel ? model.color.withOpacity(0.08) : Colors.transparent,
-                      elevation: 0,
-                      margin: const EdgeInsets.only(bottom: 8),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12),
-                        side: BorderSide(
-                          color: isSel ? model.color.withOpacity(0.3) : ShardColors.border(isDark),
-                        ),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text(
+                        'Configure Default Jury',
+                        style: GoogleFonts.inter(color: ShardColors.text(isDark), fontSize: 15, fontWeight: FontWeight.w600),
                       ),
-                      child: CheckboxListTile(
-                        value: isSel,
-                        activeColor: model.color,
-                        checkColor: Colors.black,
-                        title: Text(
-                          model.name,
-                          style: GoogleFonts.inter(
-                            color: isSel ? model.color : ShardColors.text(isDark),
-                            fontSize: 14,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                        subtitle: Text(
-                          model.description,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: ShardTextStyles.bodySm(context).copyWith(fontSize: 11, color: ShardColors.textMuted(isDark)),
-                        ),
-                        secondary: Icon(model.icon, color: isSel ? model.color : ShardColors.textMuted(isDark)),
-                        onChanged: (val) {
-                          setModalState(() {
-                            if (val == true) {
-                              selectedJury.add(model.id);
-                            } else {
-                              if (selectedJury.length > 1) {
-                                selectedJury.remove(model.id);
+                      IconButton(
+                        iconSize: 18,
+                        constraints: const BoxConstraints(),
+                        padding: const EdgeInsets.all(4),
+                        icon: Icon(Icons.close_rounded, color: ShardColors.textMuted(isDark)),
+                        onPressed: () => Navigator.of(context).pop(),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    'Select which models initialize your parallel multi-AI Jury sessions by default.',
+                    style: GoogleFonts.inter(fontSize: 12, color: ShardColors.textMuted(isDark)),
+                  ),
+                  const SizedBox(height: 16),
+
+                  ConstrainedBox(
+                    constraints: BoxConstraints(
+                      maxHeight: MediaQuery.of(context).size.height * 0.45,
+                    ),
+                    child: ListView.separated(
+                      shrinkWrap: true,
+                      physics: const BouncingScrollPhysics(),
+                      itemCount: widget.provider.availableModels.length,
+                      separatorBuilder: (_, _) => const SizedBox(height: 4),
+                      itemBuilder: (context, index) {
+                        final model = widget.provider.availableModels[index];
+                        final isSel = selectedJury.contains(model.id);
+
+                        return InkWell(
+                          onTap: () {
+                            setModalState(() {
+                              if (isSel) {
+                                if (selectedJury.length > 1) {
+                                  selectedJury.remove(model.id);
+                                }
+                              } else {
+                                selectedJury.add(model.id);
                               }
-                            }
-                          });
-                        },
-                      ),
-                    );
-                  },
-                ),
-              ),
-              const SizedBox(height: 24),
-              
-              InkWell(
-                onTap: () {
-                  widget.provider.updateDefaultModels(selectedJury);
-                  Navigator.of(context).pop();
-                  setState(() {});
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(content: Text('Default Jury configuration saved successfully!')),
-                  );
-                },
-                borderRadius: BorderRadius.circular(12),
-                child: Container(
-                  height: 56,
-                  width: double.infinity,
-                  decoration: BoxDecoration(
-                    color: ShardColors.text(isDark),
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  alignment: Alignment.center,
-                  child: Text(
-                    'APPLY ENVIRONMENT CHANGES',
-                    style: ShardTextStyles.button(context).copyWith(
-                      color: ShardColors.background(isDark),
-                      fontWeight: FontWeight.bold,
+                            });
+                          },
+                          borderRadius: BorderRadius.circular(ShardDimensions.r6),
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                            decoration: BoxDecoration(
+                              color: isSel ? ShardColors.layer02(isDark) : Colors.transparent,
+                              borderRadius: BorderRadius.circular(ShardDimensions.r6),
+                              border: Border.all(
+                                color: isSel ? ShardColors.accentPlus(isDark).withOpacity(0.4) : Colors.transparent,
+                                width: 0.8,
+                              ),
+                            ),
+                            child: Row(
+                              children: [
+                                Container(
+                                  width: 28,
+                                  height: 28,
+                                  decoration: BoxDecoration(
+                                    color: ShardColors.layer03(isDark),
+                                    borderRadius: BorderRadius.circular(ShardDimensions.r4),
+                                  ),
+                                  child: Icon(model.icon, color: isSel ? model.color : ShardColors.textMuted(isDark), size: 15),
+                                ),
+                                const SizedBox(width: 10),
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        model.name,
+                                        style: GoogleFonts.inter(
+                                          color: isSel ? ShardColors.text(isDark) : ShardColors.textMuted(isDark),
+                                          fontSize: 12.5,
+                                          fontWeight: isSel ? FontWeight.w600 : FontWeight.w400,
+                                        ),
+                                      ),
+                                      Text(
+                                        model.providerName,
+                                        style: GoogleFonts.ibmPlexMono(fontSize: 10, color: ShardColors.textSubtle(isDark)),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                                Container(
+                                  width: 18,
+                                  height: 18,
+                                  decoration: BoxDecoration(
+                                    borderRadius: BorderRadius.circular(ShardDimensions.r4),
+                                    color: isSel ? ShardColors.accentPlus(isDark) : Colors.transparent,
+                                    border: Border.all(
+                                      color: isSel ? ShardColors.accentPlus(isDark) : ShardColors.borderStrong(isDark),
+                                      width: 1.2,
+                                    ),
+                                  ),
+                                  child: isSel ? const Icon(Icons.check, color: Colors.black, size: 12) : null,
+                                ),
+                              ],
+                            ),
+                          ),
+                        );
+                      },
                     ),
                   ),
-                ),
+                  const SizedBox(height: 18),
+
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.end,
+                    children: [
+                      TextButton(
+                        onPressed: () => Navigator.of(context).pop(),
+                        child: Text(
+                          'Cancel',
+                          style: GoogleFonts.inter(color: ShardColors.textMuted(isDark), fontSize: 12),
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      InkWell(
+                        onTap: () {
+                          widget.provider.updateDefaultModels(selectedJury);
+                          Navigator.of(context).pop();
+                          setState(() {});
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(content: Text('Default Jury configuration saved successfully!')),
+                          );
+                        },
+                        borderRadius: BorderRadius.circular(ShardDimensions.r6),
+                        child: Container(
+                          height: 32,
+                          padding: const EdgeInsets.symmetric(horizontal: 16),
+                          decoration: BoxDecoration(
+                            color: isDark ? ShardColors.grey50 : ShardColors.grey1200,
+                            borderRadius: BorderRadius.circular(ShardDimensions.r6),
+                          ),
+                          alignment: Alignment.center,
+                          child: Text(
+                            'Apply Default Models',
+                            style: GoogleFonts.inter(
+                              color: isDark ? ShardColors.grey1200 : ShardColors.grey50,
+                              fontWeight: FontWeight.w600,
+                              fontSize: 12,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
               ),
-            ],
+            ),
           ),
         ),
       ),
@@ -483,41 +625,34 @@ class _SettingsScreenState extends State<SettingsScreen> {
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        backgroundColor: ShardColors.sidebarBackground(isDark),
+        backgroundColor: ShardColors.layer01(isDark),
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(16),
-          side: BorderSide(color: ShardColors.border(isDark)),
-        ),
-        title: Row(
-          children: [
-            const Icon(Icons.warning_amber_rounded, color: Colors.redAccent, size: 24),
-            const SizedBox(width: 12),
-            Text(
-              'Clear Conversations',
-              style: GoogleFonts.inter(
-                color: ShardColors.text(isDark),
-                fontWeight: FontWeight.bold,
-                fontSize: 16,
-              ),
-            ),
-          ],
+            borderRadius: BorderRadius.circular(ShardDimensions.r10),
+            side: BorderSide(color: ShardColors.borderSubtle(isDark))),
+        title: Text(
+          'Clear Conversations',
+          style: GoogleFonts.inter(
+            color: ShardColors.text(isDark),
+            fontWeight: FontWeight.w600,
+            fontSize: 15,
+          ),
         ),
         content: Text(
-          'Are you sure you want to clear all conversations? This action will permanently purge your local encrypted chat database.',
+          'Are you sure you want to clear all conversations? This action will permanently remove your local chat database.',
           style: GoogleFonts.inter(
-            color: ShardColors.text(isDark).withOpacity(0.8),
-            fontSize: 14,
-            height: 1.4,
+            color: ShardColors.textMuted(isDark),
+            fontSize: 13,
+            height: 1.45,
           ),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(),
             child: Text(
-              'CANCEL',
+              'Cancel',
               style: GoogleFonts.inter(
                 color: ShardColors.textMuted(isDark),
-                fontWeight: FontWeight.bold,
+                fontSize: 12,
               ),
             ),
           ),
@@ -527,16 +662,17 @@ class _SettingsScreenState extends State<SettingsScreen> {
               Navigator.of(context).pop();
               ScaffoldMessenger.of(context).showSnackBar(
                 const SnackBar(
-                  content: Text('All conversations successfully purged.'),
-                  backgroundColor: Colors.redAccent,
+                  content: Text('All conversations successfully cleared.'),
+                  backgroundColor: Color(0xFFEF4444),
                 ),
               );
             },
             child: const Text(
-              'CLEAR ALL',
+              'Clear All',
               style: TextStyle(
-                color: Colors.redAccent,
-                fontWeight: FontWeight.bold,
+                color: Color(0xFFEF4444),
+                fontWeight: FontWeight.w600,
+                fontSize: 12,
               ),
             ),
           ),
@@ -549,330 +685,495 @@ class _SettingsScreenState extends State<SettingsScreen> {
   Widget build(BuildContext context) {
     final activePersona = _personas[widget.provider.avatarIndex];
     final isDark = widget.provider.isDarkMode;
+    final isWide = MediaQuery.of(context).size.width >= 700;
 
-    return Scaffold(
-      backgroundColor: ShardColors.background(isDark),
-      appBar: AppBar(
-        backgroundColor: ShardColors.sidebarBackground(isDark),
-        elevation: 0,
-        centerTitle: false,
-        title: Text(
-          'SHARD',
-          style: GoogleFonts.inter(
-            color: ShardColors.text(isDark),
-            letterSpacing: 0.5,
-            fontWeight: FontWeight.bold,
-            fontSize: 15,
-          ),
-        ),
-        leading: IconButton(
-          icon: Icon(Icons.arrow_back, color: ShardColors.text(isDark)),
-          onPressed: () => Navigator.of(context).pop(),
-        ),
-        actions: [
-          Padding(
-            padding: const EdgeInsets.only(right: 16.0),
-            child: CircleAvatar(
-              radius: 18,
-              backgroundColor: activePersona['color'].withOpacity(0.1),
-              child: Icon(activePersona['icon'], color: activePersona['color'], size: 18),
-            ),
-          )
-        ],
-      ),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.all(16.0),
+    final content = Center(
+      child: Container(
+        constraints: const BoxConstraints(maxWidth: 740),
+        padding: const EdgeInsets.symmetric(horizontal: 24.0, vertical: 18.0),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const SizedBox(height: 12),
-            Text(
-              'Settings',
-              style: GoogleFonts.inter(
-                color: ShardColors.text(isDark),
-                fontSize: 26,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-            const SizedBox(height: 4),
-            Text(
-              'Configure your artificial intelligence environment and global preferences.',
-              style: ShardTextStyles.bodySm(context).copyWith(
-                color: ShardColors.textMuted(isDark),
-              ),
-            ),
-            const SizedBox(height: 32),
-
-            // SECTION: ACCOUNT
-            _buildSectionHeader('ACCOUNT'),
-            const SizedBox(height: 8),
-            Container(
-              decoration: BoxDecoration(
-                color: ShardColors.cardBackground(isDark),
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: ShardColors.border(isDark)),
-              ),
-              child: Column(
-                children: [
-                  _buildListItem(
-                    icon: activePersona['icon'],
-                    iconColor: activePersona['color'],
-                    title: widget.provider.userName,
-                    subtitle: widget.provider.isGuest ? 'Local Profile • Guest Mode' : 'Sync Profile • Connected',
-                    onTap: _showProfileEditor,
-                  ),
-                  Divider(color: ShardColors.border(isDark), height: 1),
-                  _buildListItem(
-                    icon: Icons.group_work_outlined,
-                    iconColor: ShardColors.accentPlus(isDark),
-                    title: 'Configure Default Jury',
-                    subtitle: 'Manage active default starting engines',
-                    onTap: _showDefaultJuryEditor,
-                  ),
-                  if (!widget.provider.isGuest) ...[
-                    Divider(color: ShardColors.border(isDark), height: 1),
-                    _buildListItem(
-                      icon: Icons.lock_outline,
-                      iconColor: ShardColors.accentPlus(isDark),
-                      title: 'Change Sync Password',
-                      subtitle: 'Update your cloud database password',
-                      onTap: _showPasswordEditor,
+            // Top Navigation Bar
+            Row(
+              children: [
+                InkWell(
+                  onTap: () => Navigator.of(context).pop(),
+                  borderRadius: BorderRadius.circular(ShardDimensions.r6),
+                  child: Container(
+                    width: 30,
+                    height: 30,
+                    decoration: BoxDecoration(
+                      color: ShardColors.layer01(isDark),
+                      borderRadius: BorderRadius.circular(ShardDimensions.r6),
+                      border: Border.all(color: ShardColors.borderSubtle(isDark)),
                     ),
-                  ],
-                ],
-              ),
+                    alignment: Alignment.center,
+                    child: Icon(Icons.arrow_back_rounded, color: ShardColors.text(isDark), size: 16),
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Text(
+                  'Settings',
+                  style: GoogleFonts.inter(
+                    color: ShardColors.text(isDark),
+                    fontSize: 16,
+                    fontWeight: FontWeight.w600,
+                    letterSpacing: -0.3,
+                  ),
+                ),
+                const Spacer(),
+                Container(
+                  width: 28,
+                  height: 28,
+                  decoration: BoxDecoration(
+                    color: ShardColors.layer02(isDark),
+                    borderRadius: BorderRadius.circular(ShardDimensions.r6),
+                    border: Border.all(color: ShardColors.borderSubtle(isDark)),
+                  ),
+                  alignment: Alignment.center,
+                  child: Icon(activePersona['icon'], color: activePersona['color'], size: 15),
+                ),
+              ],
             ),
-            const SizedBox(height: 24),
+            const SizedBox(height: 18),
 
-            // SECTION: OPENROUTER API CONFIGURATION
-            _buildSectionHeader('API CONFIGURATION'),
-            const SizedBox(height: 8),
-            Container(
-              padding: const EdgeInsets.all(16.0),
-              decoration: BoxDecoration(
-                color: ShardColors.cardBackground(isDark),
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: ShardColors.border(isDark)),
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+            // Settings Scrollable Content
+            Expanded(
+              child: ListView(
+                physics: const BouncingScrollPhysics(),
                 children: [
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Text(
-                        'OpenRouter API Key',
-                        style: GoogleFonts.inter(
-                          fontSize: 14,
-                          fontWeight: FontWeight.bold,
-                          color: ShardColors.text(isDark),
+                  // SECTION: ACCOUNT
+                  _buildSectionHeader('PROFILE & IDENTITY'),
+                  const SizedBox(height: 6),
+                  Container(
+                    decoration: BoxDecoration(
+                      color: ShardColors.layer01(isDark),
+                      borderRadius: BorderRadius.circular(ShardDimensions.r10),
+                      border: Border.all(color: ShardColors.borderSubtle(isDark)),
+                      boxShadow: ShardShadows.raised(isDark),
+                    ),
+                    child: Column(
+                      children: [
+                        _buildListItem(
+                          icon: activePersona['icon'],
+                          iconColor: activePersona['color'],
+                          title: widget.provider.userName,
+                          subtitle: widget.provider.isGuest ? 'Local Profile • Guest Mode' : 'Sync Profile • Connected',
+                          onTap: _showProfileEditor,
                         ),
-                      ),
-                      Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                        decoration: BoxDecoration(
-                          color: ShardColors.accentPlus(isDark).withOpacity(0.1),
-                          borderRadius: BorderRadius.circular(12),
-                          border: Border.all(color: ShardColors.accentPlus(isDark).withOpacity(0.2)),
+                        Divider(color: ShardColors.borderSubtle(isDark), height: 1, thickness: 1),
+                        _buildListItem(
+                          icon: Icons.tune_rounded,
+                          iconColor: ShardColors.accentPlus(isDark),
+                          title: 'Configure Default Jury',
+                          subtitle: 'Manage starting parallel inference models',
+                          onTap: _showDefaultJuryEditor,
                         ),
-                        child: Text(
-                          _keyController.text.trim().isNotEmpty 
-                              ? (widget.provider.isGuest ? 'LOCAL ACTIVE' : 'CLOUD SYNCED') 
-                              : 'MOCK MODE ACTIVE',
-                          style: ShardTextStyles.labelCaps(context).copyWith(
-                            fontSize: 9,
-                            color: ShardColors.accentPlus(isDark),
+                        if (!widget.provider.isGuest) ...[
+                          Divider(color: ShardColors.borderSubtle(isDark), height: 1, thickness: 1),
+                          _buildListItem(
+                            icon: Icons.lock_outline_rounded,
+                            iconColor: ShardColors.accentPlus(isDark),
+                            title: 'Change Sync Password',
+                            subtitle: 'Update your account database credentials',
+                            onTap: _showPasswordEditor,
+                          ),
+                        ],
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 22),
+
+                  // SECTION: OPENROUTER API CONFIGURATION
+                  _buildSectionHeader('OPENROUTER API ENGINE'),
+                  const SizedBox(height: 6),
+                  Container(
+                    padding: const EdgeInsets.all(16.0),
+                    decoration: BoxDecoration(
+                      color: ShardColors.layer01(isDark),
+                      borderRadius: BorderRadius.circular(ShardDimensions.r10),
+                      border: Border.all(color: ShardColors.borderSubtle(isDark)),
+                      boxShadow: ShardShadows.raised(isDark),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Text(
+                              'API Key Configuration',
+                              style: GoogleFonts.inter(
+                                fontSize: 13.5,
+                                fontWeight: FontWeight.w600,
+                                color: ShardColors.text(isDark),
+                              ),
+                            ),
+                            Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2.5),
+                              decoration: BoxDecoration(
+                                color: ShardColors.layer02(isDark),
+                                borderRadius: BorderRadius.circular(ShardDimensions.r4),
+                                border: Border.all(color: ShardColors.borderSubtle(isDark)),
+                              ),
+                              child: Text(
+                                _keyController.text.trim().isNotEmpty ? 'LIVE ENGINE' : 'SIMULATION',
+                                style: GoogleFonts.ibmPlexMono(
+                                  fontSize: 9.5,
+                                  fontWeight: FontWeight.w600,
+                                  color: _keyController.text.trim().isNotEmpty
+                                      ? const Color(0xFF10B981)
+                                      : ShardColors.accentPlus(isDark),
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 10),
+                        Container(
+                          height: 38,
+                          decoration: BoxDecoration(
+                            color: ShardColors.layer02(isDark),
+                            borderRadius: BorderRadius.circular(ShardDimensions.r6),
+                            border: Border.all(color: ShardColors.borderSubtle(isDark)),
+                          ),
+                          padding: const EdgeInsets.symmetric(horizontal: 10),
+                          child: Row(
+                            children: [
+                              Expanded(
+                                child: TextField(
+                                  controller: _keyController,
+                                  obscureText: _obscureKey,
+                                  style: GoogleFonts.ibmPlexMono(fontSize: 12, color: ShardColors.text(isDark)),
+                                  decoration: InputDecoration(
+                                    hintText: 'sk-or-••••••••••••••••••••••••',
+                                    hintStyle: GoogleFonts.ibmPlexMono(
+                                      color: ShardColors.textMuted(isDark),
+                                      fontSize: 12,
+                                    ),
+                                    border: InputBorder.none,
+                                    isDense: true,
+                                    contentPadding: const EdgeInsets.symmetric(vertical: 10),
+                                  ),
+                                  onChanged: (val) {
+                                    widget.provider.setApiKey(val);
+                                    setState(() {});
+                                  },
+                                ),
+                              ),
+                              IconButton(
+                                iconSize: 16,
+                                constraints: const BoxConstraints(),
+                                padding: const EdgeInsets.all(4),
+                                icon: Icon(
+                                  _obscureKey ? Icons.visibility_outlined : Icons.visibility_off_outlined,
+                                  color: ShardColors.textMuted(isDark),
+                                ),
+                                onPressed: () => setState(() => _obscureKey = !_obscureKey),
+                              ),
+                            ],
                           ),
                         ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 12),
-                  // Key Input Field
-                  Container(
-                    height: 56,
-                    decoration: BoxDecoration(
-                      color: ShardColors.background(isDark),
-                      borderRadius: BorderRadius.circular(8),
-                      border: Border.all(color: ShardColors.border(isDark)),
+                        const SizedBox(height: 8),
+                        Text(
+                          'Enables real concurrent execution across frontier models. If omitted, Shard runs with high-fidelity local simulation.',
+                          style: GoogleFonts.inter(
+                            color: ShardColors.textMuted(isDark),
+                            fontSize: 11.5,
+                            height: 1.45,
+                          ),
+                        ),
+                      ],
                     ),
-                    padding: const EdgeInsets.symmetric(horizontal: 16),
-                    child: Row(
+                  ),
+                  const SizedBox(height: 22),
+
+                  // SECTION: INFERENCE & SAMPLING PARAMETERS (SLIDERS)
+                  _buildSectionHeader('INFERENCE & SAMPLING PARAMETERS'),
+                  const SizedBox(height: 6),
+                  Container(
+                    padding: const EdgeInsets.all(16.0),
+                    decoration: BoxDecoration(
+                      color: ShardColors.layer01(isDark),
+                      borderRadius: BorderRadius.circular(ShardDimensions.r10),
+                      border: Border.all(color: ShardColors.borderSubtle(isDark)),
+                      boxShadow: ShardShadows.raised(isDark),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Expanded(
-                          child: TextField(
-                            controller: _keyController,
-                            obscureText: _obscureKey,
-                            style: ShardTextStyles.bodyLg(context).copyWith(color: ShardColors.text(isDark)),
-                            decoration: InputDecoration(
-                              hintText: 'sk-or-••••••••••••••••••••••••',
-                              hintStyle: ShardTextStyles.bodyLg(context).copyWith(
-                                color: ShardColors.textMuted(isDark).withOpacity(0.5),
+                        // Temperature Slider
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    'Model Temperature',
+                                    style: GoogleFonts.inter(
+                                      fontSize: 13,
+                                      fontWeight: FontWeight.w500,
+                                      color: ShardColors.text(isDark),
+                                    ),
+                                  ),
+                                  const SizedBox(height: 2),
+                                  Text(
+                                    'Balance deterministic precision vs creative diversity',
+                                    style: GoogleFonts.inter(
+                                      fontSize: 11.5,
+                                      color: ShardColors.textMuted(isDark),
+                                    ),
+                                  ),
+                                ],
                               ),
-                              border: InputBorder.none,
                             ),
+                            const SizedBox(width: 12),
+                            Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                              decoration: BoxDecoration(
+                                color: ShardColors.layer02(isDark),
+                                borderRadius: BorderRadius.circular(ShardDimensions.r4),
+                                border: Border.all(color: ShardColors.borderSubtle(isDark)),
+                              ),
+                              child: Text(
+                                _temperature.toStringAsFixed(2),
+                                style: GoogleFonts.ibmPlexMono(
+                                  fontSize: 11,
+                                  fontWeight: FontWeight.w600,
+                                  color: ShardColors.accentPlus(isDark),
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 4),
+                        SliderTheme(
+                          data: SliderThemeData(
+                            activeTrackColor: ShardColors.accentPlus(isDark),
+                            inactiveTrackColor: ShardColors.layer02(isDark),
+                            thumbColor: ShardColors.accentPlus(isDark),
+                            overlayColor: ShardColors.accentPlus(isDark).withOpacity(0.16),
+                            trackHeight: 3.0,
+                            thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 6.0),
+                            overlayShape: const RoundSliderOverlayShape(overlayRadius: 14.0),
+                          ),
+                          child: Slider(
+                            value: _temperature,
+                            min: 0.0,
+                            max: 1.0,
+                            divisions: 20,
                             onChanged: (val) {
-                              widget.provider.setApiKey(val);
-                              setState(() {});
+                              setState(() => _temperature = val);
                             },
                           ),
                         ),
-                        IconButton(
-                          icon: Icon(
-                            _obscureKey ? Icons.visibility : Icons.visibility_off,
-                            color: ShardColors.textMuted(isDark),
-                            size: 20,
+                        Divider(color: ShardColors.borderSubtle(isDark), height: 16, thickness: 1),
+
+                        // Max Tokens Slider
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    'Max Generation Tokens',
+                                    style: GoogleFonts.inter(
+                                      fontSize: 13,
+                                      fontWeight: FontWeight.w500,
+                                      color: ShardColors.text(isDark),
+                                    ),
+                                  ),
+                                  const SizedBox(height: 2),
+                                  Text(
+                                    'Upper boundary on token response lengths per model',
+                                    style: GoogleFonts.inter(
+                                      fontSize: 11.5,
+                                      color: ShardColors.textMuted(isDark),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            const SizedBox(width: 12),
+                            Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                              decoration: BoxDecoration(
+                                color: ShardColors.layer02(isDark),
+                                borderRadius: BorderRadius.circular(ShardDimensions.r4),
+                                border: Border.all(color: ShardColors.borderSubtle(isDark)),
+                              ),
+                              child: Text(
+                                '${_maxTokens.toInt()} TOKENS',
+                                style: GoogleFonts.ibmPlexMono(
+                                  fontSize: 10,
+                                  fontWeight: FontWeight.w600,
+                                  color: ShardColors.accentPlus(isDark),
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 4),
+                        SliderTheme(
+                          data: SliderThemeData(
+                            activeTrackColor: ShardColors.accentPlus(isDark),
+                            inactiveTrackColor: ShardColors.layer02(isDark),
+                            thumbColor: ShardColors.accentPlus(isDark),
+                            overlayColor: ShardColors.accentPlus(isDark).withOpacity(0.16),
+                            trackHeight: 3.0,
+                            thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 6.0),
+                            overlayShape: const RoundSliderOverlayShape(overlayRadius: 14.0),
                           ),
-                          onPressed: () {
-                            setState(() {
-                              _obscureKey = !_obscureKey;
-                            });
+                          child: Slider(
+                            value: _maxTokens,
+                            min: 512,
+                            max: 8192,
+                            divisions: 15,
+                            onChanged: (val) {
+                              setState(() => _maxTokens = val);
+                            },
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 22),
+
+                  // SECTION: PREFERENCES (SWITCHES)
+                  _buildSectionHeader('APPLICATION PREFERENCES'),
+                  const SizedBox(height: 6),
+                  Container(
+                    decoration: BoxDecoration(
+                      color: ShardColors.layer01(isDark),
+                      borderRadius: BorderRadius.circular(ShardDimensions.r10),
+                      border: Border.all(color: ShardColors.borderSubtle(isDark)),
+                      boxShadow: ShardShadows.raised(isDark),
+                    ),
+                    child: Column(
+                      children: [
+                        _buildToggleItem(
+                          icon: Icons.dark_mode_outlined,
+                          title: 'Dark Mode Foundation',
+                          subtitle: 'OpenCode calibrated dark grey ramp',
+                          value: isDark,
+                          onChanged: (_) => widget.provider.toggleTheme(),
+                        ),
+                        Divider(color: ShardColors.borderSubtle(isDark), height: 1, thickness: 1),
+                        _buildToggleItem(
+                          icon: Icons.vibration_rounded,
+                          title: 'Haptic Feedback',
+                          subtitle: 'Tactile responses on actions and submissions',
+                          value: _hapticFeedback,
+                          onChanged: (val) => setState(() => _hapticFeedback = val),
+                        ),
+                        Divider(color: ShardColors.borderSubtle(isDark), height: 1, thickness: 1),
+                        _buildToggleItem(
+                          icon: Icons.history_rounded,
+                          title: 'Persist Conversations',
+                          subtitle: 'Keep local session history across app relaunches',
+                          value: _saveHistory,
+                          onChanged: (val) => setState(() => _saveHistory = val),
+                        ),
+                        Divider(color: ShardColors.borderSubtle(isDark), height: 1, thickness: 1),
+                        _buildToggleItem(
+                          icon: Icons.stream_rounded,
+                          title: 'Stream Response Tokens',
+                          subtitle: 'Animate live incoming tokens with realistic cadence',
+                          value: _streamTokens,
+                          onChanged: (val) => setState(() => _streamTokens = val),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 22),
+
+                  // SECTION: DATA & STORAGE
+                  _buildSectionHeader('DATA & SESSIONS'),
+                  const SizedBox(height: 6),
+                  Container(
+                    decoration: BoxDecoration(
+                      color: ShardColors.layer01(isDark),
+                      borderRadius: BorderRadius.circular(ShardDimensions.r10),
+                      border: Border.all(color: ShardColors.borderSubtle(isDark)),
+                      boxShadow: ShardShadows.raised(isDark),
+                    ),
+                    child: Column(
+                      children: [
+                        _buildListItem(
+                          icon: Icons.delete_outline_rounded,
+                          iconColor: const Color(0xFFEF4444),
+                          title: 'Clear Conversations',
+                          subtitle: 'Permanently purge local conversation history',
+                          onTap: _showClearConversationsConfirmDialog,
+                        ),
+                        Divider(color: ShardColors.borderSubtle(isDark), height: 1, thickness: 1),
+                        _buildListItem(
+                          icon: Icons.logout_rounded,
+                          iconColor: ShardColors.textMuted(isDark),
+                          title: 'Sign Out',
+                          subtitle: 'Disconnect from current identity profile',
+                          onTap: () async {
+                            final navigator = Navigator.of(context);
+                            await widget.provider.signOut();
+                            if (mounted) {
+                              navigator.popUntil((route) => route.isFirst);
+                            }
                           },
                         ),
                       ],
                     ),
                   ),
-                  const SizedBox(height: 8),
-                  Text(
-                    'Allows direct communication with real OpenRouter engines. Leave empty to use offline high-fidelity simulator mode.',
-                    style: ShardTextStyles.bodySm(context).copyWith(
-                      color: ShardColors.textMuted(isDark),
-                      fontSize: 11,
-                    ),
-                  ),
+                  const SizedBox(height: 40),
                 ],
               ),
             ),
-            const SizedBox(height: 24),
-
-            // SECTION: PREFERENCES
-            _buildSectionHeader('PREFERENCES'),
-            const SizedBox(height: 8),
-            Container(
-              decoration: BoxDecoration(
-                color: ShardColors.cardBackground(isDark),
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: ShardColors.border(isDark)),
-              ),
-              child: Column(
-                children: [
-                  _buildToggleItem(
-                    icon: Icons.vibration_outlined,
-                    title: 'Haptic Feedback',
-                    subtitle: 'Tactile response on interactions',
-                    value: _hapticFeedback,
-                    onChanged: (val) {
-                      setState(() {
-                        _hapticFeedback = val;
-                      });
-                    },
-                  ),
-                  Divider(color: ShardColors.border(isDark), height: 1),
-                  _buildToggleItem(
-                    icon: Icons.history_outlined,
-                    title: 'Save History',
-                    subtitle: 'Sync conversations across devices',
-                    value: _saveHistory,
-                    onChanged: (val) {
-                      setState(() {
-                        _saveHistory = val;
-                      });
-                    },
-                  ),
-                  Divider(color: ShardColors.border(isDark), height: 1),
-                  ListTile(
-                    leading: Container(
-                      width: 40,
-                      height: 40,
-                      decoration: BoxDecoration(
-                        color: ShardColors.sidebarBackground(isDark),
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                      child: Icon(Icons.bolt, color: ShardColors.text(isDark), size: 20),
-                    ),
-                    title: Text(
-                      'Inference Speed',
-                      style: GoogleFonts.inter(fontSize: 14, color: ShardColors.text(isDark), fontWeight: FontWeight.bold),
-                    ),
-                    subtitle: Text(
-                      'Optimized for speed',
-                      style: ShardTextStyles.bodySm(context).copyWith(color: ShardColors.textMuted(isDark)),
-                    ),
-                    trailing: Text(
-                      'MAX',
-                      style: ShardTextStyles.labelCaps(context).copyWith(
-                        color: ShardColors.accentPlus(isDark),
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 32),
-
-            // SECTION: DANGER ZONE
-            _buildSectionHeader('DANGER ZONE'),
-            const SizedBox(height: 8),
-            Container(
-              decoration: BoxDecoration(
-                color: ShardColors.cardBackground(isDark),
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: ShardColors.border(isDark)),
-              ),
-              child: Column(
-                children: [
-                  _buildListItem(
-                    icon: Icons.delete_forever_outlined,
-                    iconColor: ShardColors.error,
-                    title: 'Clear Conversations',
-                    subtitle: 'Permanently purge all chat history',
-                    onTap: _showClearConversationsConfirmDialog,
-                  ),
-                  Divider(color: ShardColors.border(isDark), height: 1),
-                  _buildListItem(
-                    icon: Icons.logout,
-                    iconColor: ShardColors.error,
-                    title: 'Sign Out',
-                    subtitle: 'Sign out of your active session',
-                    onTap: () async {
-                      final navigator = Navigator.of(context);
-                      await widget.provider.signOut();
-                      if (mounted) {
-                        navigator.pushAndRemoveUntil(
-                          MaterialPageRoute(builder: (context) => SplashScreen(provider: widget.provider)),
-                          (route) => false,
-                        );
-                      }
-                    },
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 24),
-            Center(
-              child: Text(
-                'Shard Version 2.4.0 (Stable Build)',
-                style: ShardTextStyles.bodySm(context).copyWith(
-                  color: ShardColors.textMuted(isDark).withOpacity(0.5),
-                ),
-              ),
-            ),
-            const SizedBox(height: 40),
           ],
         ),
       ),
     );
+
+    final panelFrame = Container(
+      decoration: BoxDecoration(
+        color: ShardColors.background(isDark),
+        borderRadius: BorderRadius.circular(isWide ? ShardDimensions.r10 : 0),
+        border: isWide
+            ? Border.all(color: ShardColors.borderSubtle(isDark), width: 1.0)
+            : null,
+        boxShadow: isWide ? ShardShadows.raised(isDark) : null,
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: content,
+    );
+
+    return Scaffold(
+      backgroundColor: ShardColors.chassis(isDark),
+      body: SafeArea(
+        child: isWide
+            ? Padding(
+                padding: const EdgeInsets.all(ShardDimensions.shellInset),
+                child: panelFrame,
+              )
+            : panelFrame,
+      ),
+    );
   }
 
-  Widget _buildSectionHeader(String label) {
+  Widget _buildSectionHeader(String title) {
     final isDark = widget.provider.isDarkMode;
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 8.0),
+      padding: const EdgeInsets.only(left: 4.0, bottom: 4.0),
       child: Text(
-        label,
-        style: ShardTextStyles.labelCaps(context).copyWith(
-          color: ShardColors.textMuted(isDark).withOpacity(0.6),
+        title.toUpperCase(),
+        style: GoogleFonts.ibmPlexMono(
+          color: isDark ? const Color(0xFFAEAEAE) : ShardColors.textMuted(isDark),
+          fontSize: 10,
+          fontWeight: FontWeight.w600,
+          letterSpacing: 0.6,
         ),
       ),
     );
@@ -886,26 +1187,51 @@ class _SettingsScreenState extends State<SettingsScreen> {
     required VoidCallback onTap,
   }) {
     final isDark = widget.provider.isDarkMode;
-    return ListTile(
+    return InkWell(
       onTap: onTap,
-      leading: Container(
-        width: 40,
-        height: 40,
-        decoration: BoxDecoration(
-          color: iconColor.withOpacity(0.1),
-          borderRadius: BorderRadius.circular(8),
+      borderRadius: BorderRadius.circular(ShardDimensions.r6),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 14.0, vertical: 12.0),
+        child: Row(
+          children: [
+            Container(
+              width: 32,
+              height: 32,
+              decoration: BoxDecoration(
+                color: ShardColors.layer02(isDark),
+                borderRadius: BorderRadius.circular(ShardDimensions.r6),
+              ),
+              alignment: Alignment.center,
+              child: Icon(icon, color: iconColor, size: 16),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    title,
+                    style: GoogleFonts.inter(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w500,
+                      color: ShardColors.text(isDark),
+                    ),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    subtitle,
+                    style: GoogleFonts.inter(
+                      fontSize: 11.5,
+                      color: ShardColors.textMuted(isDark),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            Icon(Icons.chevron_right_rounded, color: ShardColors.textMuted(isDark), size: 18),
+          ],
         ),
-        child: Icon(icon, color: iconColor, size: 20),
       ),
-      title: Text(
-        title,
-        style: GoogleFonts.inter(fontSize: 14, color: ShardColors.text(isDark), fontWeight: FontWeight.bold),
-      ),
-      subtitle: Text(
-        subtitle,
-        style: ShardTextStyles.bodySm(context).copyWith(color: ShardColors.textMuted(isDark)),
-      ),
-      trailing: Icon(Icons.chevron_right, color: ShardColors.textMuted(isDark), size: 20),
     );
   }
 
@@ -917,31 +1243,56 @@ class _SettingsScreenState extends State<SettingsScreen> {
     required ValueChanged<bool> onChanged,
   }) {
     final isDark = widget.provider.isDarkMode;
-    return ListTile(
-      leading: Container(
-        width: 40,
-        height: 40,
-        decoration: BoxDecoration(
-          color: ShardColors.sidebarBackground(isDark),
-          borderRadius: BorderRadius.circular(8),
-        ),
-        child: Icon(icon, color: ShardColors.text(isDark), size: 20),
-      ),
-      title: Text(
-        title,
-        style: GoogleFonts.inter(fontSize: 14, color: ShardColors.text(isDark), fontWeight: FontWeight.bold),
-      ),
-      subtitle: Text(
-        subtitle,
-        style: ShardTextStyles.bodySm(context).copyWith(color: ShardColors.textMuted(isDark)),
-      ),
-      trailing: Switch(
-        value: value,
-        activeTrackColor: ShardColors.accentPlus(isDark).withOpacity(0.2),
-        activeColor: ShardColors.accentPlus(isDark),
-        inactiveThumbColor: ShardColors.textMuted(isDark),
-        inactiveTrackColor: ShardColors.sidebarBackground(isDark),
-        onChanged: onChanged,
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 14.0, vertical: 10.0),
+      child: Row(
+        children: [
+          Container(
+            width: 32,
+            height: 32,
+            decoration: BoxDecoration(
+              color: ShardColors.layer02(isDark),
+              borderRadius: BorderRadius.circular(ShardDimensions.r6),
+            ),
+            alignment: Alignment.center,
+            child: Icon(icon, color: ShardColors.textMuted(isDark), size: 16),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  title,
+                  style: GoogleFonts.inter(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w500,
+                    color: ShardColors.text(isDark),
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  subtitle,
+                  style: GoogleFonts.inter(
+                    fontSize: 11.5,
+                    color: ShardColors.textMuted(isDark),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          Switch.adaptive(
+            value: value,
+            activeThumbColor: ShardColors.accentPlus(isDark),
+            activeTrackColor: ShardColors.accentPlus(isDark).withOpacity(0.38),
+            inactiveThumbColor: isDark ? ShardColors.grey600 : ShardColors.grey400,
+            inactiveTrackColor: ShardColors.layer02(isDark),
+            onChanged: (val) {
+              HapticFeedback.selectionClick();
+              onChanged(val);
+            },
+          ),
+        ],
       ),
     );
   }

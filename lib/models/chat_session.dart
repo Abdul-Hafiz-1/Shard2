@@ -5,6 +5,7 @@ class ChatSession {
   final String id;
   final String title;
   final DateTime timestamp;
+  DateTime get updatedAt => timestamp;
   final List<ChatMessage> messages;
 
   ChatSession({
@@ -56,10 +57,10 @@ class ChatSession {
         senderName: item['senderName'] as String,
         content: item['content'] as String,
         timestamp: DateTime.parse(item['timestamp'] as String),
-        isUser: item['isUser'] as bool,
-        status: MessageStatus.values[item['status'] as int? ?? 2],
-        modelColor: Color(item['modelColorValue'] as int? ?? 0xFFFFFFFF),
-        responseGroup: item['responseGroup'] as String,
+        isUser: item['isUser'] as bool? ?? false,
+        status: MessageStatus.values[(item['status'] as num?)?.toInt() ?? 2],
+        modelColor: Color((item['modelColorValue'] as num?)?.toInt() ?? 0xFFFFFFFF),
+        responseGroup: item['responseGroup'] as String? ?? '',
       ));
     }
     return ChatSession(

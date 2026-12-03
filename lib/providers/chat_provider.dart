@@ -25,8 +25,8 @@ class ChatProvider extends ChangeNotifier {
   String _userName = 'User';
   int _avatarIndex = 0;
 
-  bool _isLoggedIn = false;
-  bool _isOnboarded = false;
+  bool _isLoggedIn = true;
+  bool _isOnboarded = true;
   bool _isGuest = false;
   String _userEmail = '';
   bool _isDarkMode = true;
@@ -35,7 +35,7 @@ class ChatProvider extends ChangeNotifier {
   bool get isGenerating => _activeSubscriptions.isNotEmpty;
   Set<String> get selectedModelIds => _selectedModelIds;
   String get apiKey => _apiKey;
-  String get activeMode => 'Jury';
+  String get activeMode => _activeMode;
   String get userName => _userName;
   int get avatarIndex => _avatarIndex;
   bool get isLoggedIn => _isLoggedIn;
@@ -47,8 +47,13 @@ class ChatProvider extends ChangeNotifier {
   List<ChatSession> get sessions => _sessions;
   String? get activeSessionId => _activeSessionId;
 
-  List<AIModel> get selectedModels =>
-      availableModels.where((m) => _selectedModelIds.contains(m.id)).toList();
+  List<AIModel> get selectedModels {
+    final list = availableModels.where((m) => _selectedModelIds.contains(m.id)).toList();
+    if (list.isEmpty && availableModels.isNotEmpty) {
+      return [availableModels.first];
+    }
+    return list;
+  }
 
   ChatSession get activeSession {
     if (_sessions.isEmpty) {
@@ -170,8 +175,8 @@ class ChatProvider extends ChangeNotifier {
   Future<void> init() async {
     try {
       final prefs = await SharedPreferences.getInstance();
-      _isLoggedIn = prefs.getBool('isLoggedIn') ?? false;
-      _isOnboarded = prefs.getBool('isOnboarded') ?? false;
+      _isLoggedIn = prefs.getBool('isLoggedIn') ?? true;
+      _isOnboarded = prefs.getBool('isOnboarded') ?? true;
       _isGuest = prefs.getBool('isGuest') ?? false;
       _userName = prefs.getString('userName') ?? 'User';
       _apiKey = prefs.getString('apiKey') ?? '';

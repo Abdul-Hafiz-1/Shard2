@@ -1,4 +1,3 @@
-import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../theme/shard_style.dart';
@@ -93,7 +92,7 @@ class _SplashScreenState extends State<SplashScreen>
     final size = MediaQuery.of(context).size;
 
     return Scaffold(
-      backgroundColor: ShardColors.background(isDark),
+      backgroundColor: ShardColors.chassis(isDark),
       body: FadeTransition(
         opacity: _entranceFade,
         child: SlideTransition(
@@ -112,8 +111,8 @@ class _SplashScreenState extends State<SplashScreen>
                       height: 44,
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
-                        color: isDark ? const Color(0xFF202123) : const Color(0xFFF7F7F8),
-                        border: Border.all(color: ShardColors.border(isDark)),
+                        color: ShardColors.layer01(isDark),
+                        border: Border.all(color: ShardColors.borderSubtle(isDark)),
                       ),
                       alignment: Alignment.center,
                       child: ClipOval(

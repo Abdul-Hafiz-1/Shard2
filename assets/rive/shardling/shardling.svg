@@ -1,0 +1,119 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400" viewBox="0 0 400 400" fill="none">
+  <!--
+    Shardling — mascot source art for Rive import.
+    Every logical part is its own <g id="…"> so Rive turns it into a separate
+    shape/nest after import. Geometry is authored at 2× the Flutter painter
+    units (400×400 = 200×200 design space).
+
+    Palette
+      clay light   #FFA67A
+      clay base    #F3784B
+      clay mid     #E46238
+      clay deep    #C24E2B
+      outline      #A63F22 (16%)
+      ink          #4A2116
+      cream        #FFF7EE
+      gold         #FBBF24
+  -->
+  <defs>
+    <linearGradient id="bodyGrad" x1="112" y1="86" x2="300" y2="334" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFA67A"/>
+      <stop offset="0.55" stop-color="#F3784B"/>
+      <stop offset="1" stop-color="#C24E2B"/>
+    </linearGradient>
+    <linearGradient id="armGrad" x1="90" y1="210" x2="130" y2="246" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#F3784B"/>
+      <stop offset="1" stop-color="#C24E2B"/>
+    </linearGradient>
+    <filter id="soft" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="4"/>
+    </filter>
+    <filter id="glow" x="-80%" y="-80%" width="260%" height="260%">
+      <feGaussianBlur stdDeviation="6"/>
+    </filter>
+  </defs>
+
+  <g id="shadow" opacity="0.3" filter="url(#soft)">
+    <ellipse cx="200" cy="362" rx="86" ry="15" fill="#000000"/>
+  </g>
+
+  <g id="feet">
+    <rect id="foot_left" x="140" y="304" width="52" height="38" rx="19" fill="#C24E2B"/>
+    <rect id="foot_right" x="208" y="304" width="52" height="38" rx="19" fill="#C24E2B"/>
+  </g>
+
+  <g id="arms">
+    <g id="arm_left">
+      <ellipse cx="78" cy="238" rx="32" ry="19" fill="url(#armGrad)" stroke="#A63F22" stroke-opacity="0.2" stroke-width="2.8"/>
+    </g>
+    <g id="arm_right" transform="rotate(0 322 236)">
+      <ellipse cx="322" cy="236" rx="32" ry="19" fill="url(#armGrad)" stroke="#A63F22" stroke-opacity="0.2" stroke-width="2.8"/>
+    </g>
+  </g>
+
+  <g id="body">
+    <path id="body_shape"
+          d="M200 86
+             C256 86 304 124 312 188
+             C320 252 302 300 254 320
+             C228 330 172 330 146 320
+             C98 300 80 252 88 188
+             C96 124 144 86 200 86 Z"
+          fill="url(#bodyGrad)" stroke="#A63F22" stroke-opacity="0.2" stroke-width="3.2"/>
+    <path id="rim_light" d="M122 156 C134 118 164 98 198 94"
+          stroke="#FFFFFF" stroke-opacity="0.2" stroke-width="8.4" stroke-linecap="round"/>
+  </g>
+
+  <g id="cheeks" filter="url(#soft)">
+    <ellipse id="cheek_left" cx="122" cy="230" rx="23" ry="13" fill="#FF9E76" fill-opacity="0.55"/>
+    <ellipse id="cheek_right" cx="278" cy="230" rx="23" ry="13" fill="#FF9E76" fill-opacity="0.55"/>
+  </g>
+
+  <g id="face">
+    <g id="eyes">
+      <g id="eye_left">
+        <ellipse cx="164" cy="192" rx="30" ry="33" fill="#FFF7EE" stroke="#A63F22" stroke-opacity="0.2" stroke-width="2.2"/>
+        <g id="pupil_left">
+          <ellipse cx="164" cy="192" rx="13.5" ry="15.5" fill="#4A2116"/>
+          <circle cx="157.2" cy="183.6" r="6.2" fill="#FFFFFF" fill-opacity="0.95"/>
+          <circle cx="170" cy="199.2" r="3" fill="#FFFFFF" fill-opacity="0.5"/>
+        </g>
+      </g>
+      <g id="eye_right">
+        <ellipse cx="236" cy="192" rx="30" ry="33" fill="#FFF7EE" stroke="#A63F22" stroke-opacity="0.2" stroke-width="2.2"/>
+        <g id="pupil_right">
+          <ellipse cx="236" cy="192" rx="13.5" ry="15.5" fill="#4A2116"/>
+          <circle cx="229.2" cy="183.6" r="6.2" fill="#FFFFFF" fill-opacity="0.95"/>
+          <circle cx="242" cy="199.2" r="3" fill="#FFFFFF" fill-opacity="0.5"/>
+        </g>
+      </g>
+    </g>
+
+    <g id="brows" stroke="#9E3D1F" stroke-opacity="0.85" stroke-width="6.8" stroke-linecap="round" fill="none">
+      <path id="brow_left" d="M132 152 Q162 138 190 148"/>
+      <path id="brow_right" d="M210 148 Q238 138 268 152"/>
+    </g>
+
+    <g id="mouth">
+      <path id="smile" d="M182 232 Q200 250 218 232"
+            stroke="#4A2116" stroke-width="6.4" stroke-linecap="round" fill="none"/>
+    </g>
+  </g>
+
+  <g id="antenna">
+    <path id="antenna_stem" d="M200 100 Q200 78 200 58"
+          stroke="#9A3B1F" stroke-width="8" stroke-linecap="round" fill="none"/>
+    <g id="antenna_spark" transform="translate(200 46)">
+      <circle id="spark_glow" r="16" fill="#FBBF24" fill-opacity="0.35" filter="url(#glow)"/>
+      <g id="spark_spokes" stroke="#FBBF24" stroke-width="7.2" stroke-linecap="round">
+        <line x1="5" y1="0" x2="20" y2="0"/>
+        <line x1="-5" y1="0" x2="-20" y2="0"/>
+        <line x1="2.5" y1="4.33" x2="10" y2="17.32"/>
+        <line x1="-2.5" y1="-4.33" x2="-10" y2="-17.32"/>
+        <line x1="2.5" y1="-4.33" x2="10" y2="-17.32"/>
+        <line x1="-2.5" y1="4.33" x2="-10" y2="17.32"/>
+      </g>
+      <circle id="spark_core" r="5.2" fill="#FFE9A8"/>
+    </g>
+  </g>
+</svg>

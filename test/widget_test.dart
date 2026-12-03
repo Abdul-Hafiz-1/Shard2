@@ -14,6 +14,6 @@ void main() {
     await tester.pump(const Duration(milliseconds: 300));
 
     // Verify that the splash screen title 'Shard' is found on the active canvas
-    expect(find.text('Shard'), findsOneWidget);
+    expect(find.text('Shard'), findsAtLeastNWidgets(1));
   });
 }

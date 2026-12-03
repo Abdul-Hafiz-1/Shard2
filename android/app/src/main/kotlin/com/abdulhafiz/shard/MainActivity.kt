@@ -1,4 +1,4 @@
-package com.shardai.shard2
+package com.abdulhafiz.shard
 
 import io.flutter.embedding.android.FlutterActivity
 

@@ -89,13 +89,13 @@ BEGIN
     BEGIN
         BLOCK "040904e4"
         BEGIN
-            VALUE "CompanyName", "com.shardai" "\0"
-            VALUE "FileDescription", "shard2" "\0"
+            VALUE "CompanyName", "Abdul-Hafiz" "\0"
+            VALUE "FileDescription", "Shard - AI Model Comparison" "\0"
             VALUE "FileVersion", VERSION_AS_STRING "\0"
-            VALUE "InternalName", "shard2" "\0"
-            VALUE "LegalCopyright", "Copyright (C) 2026 com.shardai. All rights reserved." "\0"
-            VALUE "OriginalFilename", "shard2.exe" "\0"
-            VALUE "ProductName", "shard2" "\0"
+            VALUE "InternalName", "shard" "\0"
+            VALUE "LegalCopyright", "Copyright (C) 2026 Abdul-Hafiz. All rights reserved." "\0"
+            VALUE "OriginalFilename", "shard.exe" "\0"
+            VALUE "ProductName", "Shard" "\0"
             VALUE "ProductVersion", VERSION_AS_STRING "\0"
         END
     END

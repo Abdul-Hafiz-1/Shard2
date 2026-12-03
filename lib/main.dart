@@ -1,13 +1,34 @@
+import 'dart:io';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:window_manager/window_manager.dart';
 import 'theme/shard_style.dart';
 import 'screens/auth_screen.dart';
 import 'screens/splash_screen.dart';
 import 'screens/chat_screen.dart';
 import 'providers/chat_provider.dart';
+import 'widgets/custom_title_bar.dart';
 
-void main() {
+void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  
+  // Initialize window_manager on desktop platforms
+  if (!kIsWeb && (Platform.isWindows || Platform.isMacOS || Platform.isLinux)) {
+    await windowManager.ensureInitialized();
+    WindowOptions windowOptions = const WindowOptions(
+      size: Size(1280, 800),
+      minimumSize: Size(800, 600),
+      center: true,
+      backgroundColor: Colors.transparent,
+      skipTaskbar: false,
+      titleBarStyle: TitleBarStyle.hidden,
+    );
+    windowManager.waitUntilReadyToShow(windowOptions, () async {
+      await windowManager.show();
+      await windowManager.focus();
+    });
+  }
   
   // Lock orientation to portrait and set premium dark system navbar overlay
   SystemChrome.setPreferredOrientations([
@@ -74,17 +95,8 @@ class _ShardAppState extends State<ShardApp> {
       );
     }
 
-    // Determine the dynamic landing screen based on local persistent state flags
-    Widget homeScreen;
-    if (_chatProvider.isLoggedIn) {
-      if (_chatProvider.isOnboarded) {
-        homeScreen = ChatScreen(provider: _chatProvider);
-      } else {
-        homeScreen = AuthScreen(provider: _chatProvider, initialStep: 1); // Resume at onboarding name step
-      }
-    } else {
-      homeScreen = SplashScreen(provider: _chatProvider);
-    }
+    // OpenCode Desktop experience: direct entrance into main workspace chassis
+    final Widget homeScreen = ChatScreen(provider: _chatProvider);
 
     return MaterialApp(
       title: 'Shard',
@@ -108,13 +120,13 @@ class _ShardAppState extends State<ShardApp> {
       ),
       darkTheme: ThemeData(
         brightness: Brightness.dark,
-        scaffoldBackgroundColor: ShardColors.background(true),
+        scaffoldBackgroundColor: ShardColors.chassis(true),
         primaryColor: ShardColors.accentPlus(true),
         hintColor: ShardColors.textMuted(true),
         colorScheme: ColorScheme.dark(
           primary: ShardColors.accentPlus(true),
           secondary: ShardColors.accentPlus(true),
-          surface: const Color(0xFF121214),
+          surface: ShardColors.background(true),
           error: ShardColors.error,
         ),
         dividerTheme: const DividerThemeData(
@@ -122,6 +134,17 @@ class _ShardAppState extends State<ShardApp> {
           space: 0,
         ),
       ),
+      builder: (context, child) {
+        return Scaffold(
+          backgroundColor: ShardColors.chassis(isDark),
+          body: Column(
+            children: [
+              CustomTitleBar(isDarkMode: isDark),
+              Expanded(child: child ?? const SizedBox.shrink()),
+            ],
+          ),
+        );
+      },
       home: homeScreen,
       onGenerateRoute: (settings) {
         if (settings.name == '/chat') {
